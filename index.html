@@ -988,7 +988,9 @@ const preload = {
 //
 // Deliberately does not name the two relationship labels anywhere on screen —
 // a parent reading aloud would prime the manipulation check.
-const AGE_OPTIONS = [6, 7, 8, 9];   // matches the CHS eligibility cutoffs
+// Includes 10 because the CHS maximum cutoff is 10y0m2d: a child who turned 10
+// two days ago is eligible, and without this option the Start button never unlocks.
+const AGE_OPTIONS = [6, 7, 8, 9, 10];
 
 const welcome = {
     type: jsPsychHtmlButtonResponse,
