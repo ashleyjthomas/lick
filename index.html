@@ -80,20 +80,43 @@ const SHEETS = (function() {
     // Set to '' or 'PASTE_ME' to disable upload; the CSV fallback still works.
     const SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbz_OjC5tX2Ksj8UWRH4Pwnd5lATM1V98pZcv0fZVeXFg3gZSDAO8bq02y7fPt2aHPq3lQ/exec';
 
-    const NTRIALS = 6;
-    const PER_TRIAL = ['condition','consent','relation','protagonist',
-                       'okay','okay_rt','okayCert','okayCertLabel',
-                       'protagInference','protagCert','protagCertLabel',
-                       'replays'];
+    // Two tables, not one wide row. The sheet gets a Sessions tab (one row per
+    // child) and a Trials tab (one row per trial), joined on participantId.
+    //
+    // The wide layout this replaces put trial position in the COLUMN NAME
+    // (t1_okay … t6_okay), which is the one place a regression can't reach it —
+    // and order effects are the live question in this study. It also meant the
+    // header changed shape whenever the design did: cutting the memory question
+    // orphaned twelve columns that older rows still had values in, and dropping
+    // a condition would have orphaned fourteen more.
+    const SESSION_COLS = ['study','participantId','chsId','isTest',
+                          'relationCondition','childAge',
+                          'startedAt','finishedAt','nTrialsCompleted',
+                          'attentionAnswer','attentionCorrect','attentionAttempts',
+                          'audioFailures','userAgent'];
 
-    const COLS = ['study','participantId','chsId','firstName','childAge',
-                  'relationCondition',
-                  'startedAt','finishedAt','nTrialsCompleted',
-                  'attentionAnswer','attentionCorrect','attentionAttempts',
-                  'audioFailures',
-                  'userAgent']
-        .concat(...Array.from({ length: NTRIALS }, (_, i) =>
-            PER_TRIAL.map(f => `t${i + 1}_${f}`)));
+    const TRIAL_COLS = ['participantId','chsId','trialNum',
+                        'condition','consent','relation','protagonist',
+                        'okay','okay_rt','okayCert','okayCertLabel',
+                        'protagInference','protagCert','protagCertLabel',
+                        'replays'];
+
+    // Marks rows that aren't real data so they can be filtered out instead of
+    // deleted by hand. A session counts as a test if it wasn't launched from
+    // CHS (no pid, or no response_uuid to join a video to) or if any researcher
+    // URL param is set. LOCAL_* ids will keep appearing during collection —
+    // anyone, crawlers included, can open the Pages URL without params.
+    const IS_TEST = (function() {
+        try {
+            const p = new URLSearchParams(window.location.search);
+            if (!p.get('pid') && !p.get('participantId')) return 'TRUE';
+            if (!CHS) return 'TRUE';
+            for (const k of ['skip_intro','trial','dev','audit','rel','speed']) {
+                if (p.get(k)) return 'TRUE';
+            }
+        } catch (e) {}
+        return 'FALSE';
+    })();
 
     const startedAt = new Date().toISOString();
 
@@ -106,17 +129,17 @@ const SHEETS = (function() {
         return v === undefined || v === null ? '' : v;
     }
 
-    function buildRow(final) {
+    function buildPayload(final) {
         const rows = jsPsych.data.get().values();
-        // first_name / child_age are set on the welcome screen and stored as
-        // dataset-wide properties, so they ride on every row jsPsych records.
+        // child_age is set on the welcome screen and stored as a dataset-wide
+        // property, so it rides on every row jsPsych records.
         const props = jsPsych.data.get().values()[0] || {};
         const setup = window._lick4Setup || {};
-        const row = {
+        const session = {
             study: 'lick_4_game',
             participantId: PID,
             chsId: CHS,
-            firstName: props.first_name || setup.first_name || '',
+            isTest: IS_TEST,
             childAge:  props.child_age  || setup.child_age  || '',
             relationCondition: (typeof CB_RELATION !== 'undefined') ? CB_RELATION : '',
             startedAt: startedAt,
@@ -143,35 +166,54 @@ const SHEETS = (function() {
                 .join(' '),
             userAgent: navigator.userAgent
         };
+
+        // Which trials to write is read off the data, not off a hard-coded 6.
+        // Change the design and this follows; a child who stops after two
+        // trials leaves two rows rather than two rows and four blank ones.
+        const seen = new Set();
+        rows.forEach(r => {
+            if ((r.name === 'trial_animation' || r.name === 'okay_judgment')
+                && typeof r.run_index === 'number') seen.add(r.run_index);
+        });
+        const indices = Array.from(seen).sort((a, b) => a - b);
+
         let done = 0;
-        for (let i = 0; i < NTRIALS; i++) {
+        const trials = indices.map(i => {
             const anim = rows.find(r => r.name === 'trial_animation' && r.run_index === i);
-            const p = `t${i + 1}_`;
-            row[p + 'condition']       = anim ? anim.condition   : '';
-            row[p + 'consent']         = anim ? anim.consent     : '';
-            row[p + 'relation']        = anim ? anim.relation    : '';
-            row[p + 'protagonist']     = anim ? anim.protagonist : '';
-            row[p + 'replays']         = anim ? (anim.replay_count || 0) : '';
-            row[p + 'okay']            = pick(rows, 'okay_judgment', i);
-            row[p + 'okay_rt']         = pick(rows, 'okay_judgment', i, 'rt');
-            // Certainty trials fold the yes/no direction into a 1-4 scale:
-            // 4 = really okay, 3 = okay, 2 = not okay, 1 = really not okay.
-            row[p + 'okayCert']        = pick(rows, 'okay_certainty', i, 'likert_numeric');
-            row[p + 'okayCertLabel']   = pick(rows, 'okay_certainty', i, 'likert_label');
-            row[p + 'protagInference'] = pick(rows, 'protagonist_inference', i);
-            row[p + 'protagCert']      = pick(rows, 'protagonist_certainty', i, 'likert_numeric');
-            row[p + 'protagCertLabel'] = pick(rows, 'protagonist_certainty', i, 'likert_label');
-            if (row[p + 'okay'] !== '') done++;
-        }
-        row.nTrialsCompleted = done;
-        return row;
+            const t = {
+                participantId: PID,
+                chsId: CHS,
+                // 1-based, and it is presentation order: trialNum 1 is the first
+                // video this child saw, whatever cell it came from.
+                trialNum: i + 1,
+                condition:   anim ? anim.condition   : '',
+                consent:     anim ? anim.consent     : '',
+                relation:    anim ? anim.relation    : '',
+                protagonist: anim ? anim.protagonist : '',
+                replays:     anim ? (anim.replay_count || 0) : '',
+                okay:        pick(rows, 'okay_judgment', i),
+                okay_rt:     pick(rows, 'okay_judgment', i, 'rt'),
+                // Certainty trials fold the yes/no direction into a 1-4 scale:
+                // 4 = really okay, 3 = okay, 2 = not okay, 1 = really not okay.
+                okayCert:        pick(rows, 'okay_certainty', i, 'likert_numeric'),
+                okayCertLabel:   pick(rows, 'okay_certainty', i, 'likert_label'),
+                protagInference: pick(rows, 'protagonist_inference', i),
+                protagCert:      pick(rows, 'protagonist_certainty', i, 'likert_numeric'),
+                protagCertLabel: pick(rows, 'protagonist_certainty', i, 'likert_label')
+            };
+            if (t.okay !== '') done++;
+            return t;
+        });
+
+        session.nTrialsCompleted = done;
+        return { session: session, trials: trials };
     }
 
     function post(opts) {
         const final = !!(opts && opts.final);
-        const row = buildRow(final);
+        const payload = buildPayload(final);
         // Keep a local copy regardless, so data survives a failed upload.
-        try { localStorage.setItem('lick4_' + PID, JSON.stringify(row)); } catch (e) {}
+        try { localStorage.setItem('lick4_' + PID, JSON.stringify(payload)); } catch (e) {}
         if (!SHEETS_WEBHOOK || SHEETS_WEBHOOK.indexOf('PASTE_') === 0) {
             console.warn('[Sheets] webhook not configured — data kept locally only');
             return;
@@ -182,7 +224,12 @@ const SHEETS = (function() {
                 method:  'POST',
                 mode:    'no-cors',
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                body:    JSON.stringify({ headers: COLS, row: row })
+                body:    JSON.stringify({
+                    sessionHeaders: SESSION_COLS,
+                    trialHeaders:   TRIAL_COLS,
+                    session:        payload.session,
+                    trials:         payload.trials
+                })
             }).catch(e => console.warn('[Sheets] post failed:', e));
         } catch (e) { console.warn('[Sheets] post threw:', e); }
     }
@@ -201,17 +248,27 @@ const SHEETS = (function() {
         } catch (e) { console.warn('GAME_COMPLETE postMessage failed:', e); }
     }
 
+    // Recovery fallback for a session whose upload failed. Emits ONE already-
+    // joined long file — session columns repeated on each trial row — because
+    // whoever reaches for this wants to read it or rbind it immediately, not
+    // to rebuild a join out of two downloads.
     function downloadCsv() {
-        const row = buildRow(true);
-        const esc = v => `"${String(v === undefined ? '' : v).replace(/"/g, '""')}"`;
-        const csv = COLS.join(',') + '\n' + COLS.map(c => esc(row[c])).join(',');
+        const payload = buildPayload(true);
+        const esc = v => `"${String(v === undefined || v === null ? '' : v).replace(/"/g, '""')}"`;
+        // participantId and chsId live in both tables; don't print them twice.
+        const trialOnly = TRIAL_COLS.filter(c => SESSION_COLS.indexOf(c) === -1);
+        const cols = SESSION_COLS.concat(trialOnly);
+        const body = (payload.trials.length ? payload.trials : [{}]).map(t =>
+            cols.map(c => esc(c in t ? t[c] : payload.session[c])).join(','));
+        const csv = [cols.join(',')].concat(body).join('\n');
         const a = document.createElement('a');
         a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
         a.download = `lick4_${PID}.csv`;
         a.click();
     }
 
-    return { post, notifyOpener, downloadCsv, buildRow, COLS, PID, CHS };
+    return { post, notifyOpener, downloadCsv, buildPayload,
+             SESSION_COLS, TRIAL_COLS, PID, CHS, IS_TEST };
 })();
 
 // === STUDY CONSTANTS ===========================================
@@ -1019,14 +1076,11 @@ const welcome = {
                 </p>
             </div>
 
-            <div style="display:flex; gap:26px; flex-wrap:wrap; justify-content:center;">
-                <label style="font-size:22px;">
-                    What's your first name?<br>
-                    <input id="lick4-firstname" type="text" autocomplete="off"
-                           style="font-size:24px; padding:10px 14px; width:260px;
-                                  border:2px solid #9bb7c9; border-radius:8px; margin-top:8px;">
-                </label>
-                <label style="font-size:22px;">
+            <!-- No first name. It was never shown to the child or used to join
+                 rows (participantId and chsId do that), so all it did was put
+                 an identifier for a child into a Google Sheet. -->
+            <div style="display:flex; justify-content:center;">
+                <label style="font-size:22px; text-align:center;">
                     How old are you?<br>
                     <select id="lick4-age"
                             style="font-size:24px; padding:10px 14px; width:180px;
@@ -1041,23 +1095,20 @@ const welcome = {
     data: { name: "welcome" },
     on_load: function() {
         const startBtns = () => Array.from(document.querySelectorAll('button.jspsych-btn'));
-        const nameEl = document.getElementById('lick4-firstname');
         const ageEl  = document.getElementById('lick4-age');
         let soundOk  = false;
-        // Stash values as they're typed. on_finish runs AFTER jsPsych clears the
-        // display, so reading the inputs there returns nothing.
-        window._lick4Setup = { first_name: '', child_age: '' };
+        // Stash the value as it's chosen. on_finish runs AFTER jsPsych clears
+        // the display, so reading the input there returns nothing.
+        window._lick4Setup = { child_age: '' };
 
         const refresh = () => {
-            window._lick4Setup.first_name = nameEl.value.trim();
-            window._lick4Setup.child_age  = ageEl.value;
-            const ready = soundOk && nameEl.value.trim() !== '' && ageEl.value !== '';
+            window._lick4Setup.child_age = ageEl.value;
+            const ready = soundOk && ageEl.value !== '';
             startBtns().forEach(b => {
                 b.disabled = !ready;
                 b.style.opacity = ready ? '1' : '0.4';
             });
         };
-        nameEl.addEventListener('input', refresh);
         ageEl.addEventListener('change', refresh);
         refresh();
 
@@ -1105,13 +1156,9 @@ const welcome = {
     },
     on_finish: function(data) {
         window.lick4_fox_hide();
-        const s = window._lick4Setup || { first_name: '', child_age: '' };
-        data.first_name = s.first_name;
-        data.child_age  = s.child_age;
-        jsPsych.data.addProperties({
-            first_name: s.first_name,
-            child_age:  s.child_age
-        });
+        const s = window._lick4Setup || { child_age: '' };
+        data.child_age = s.child_age;
+        jsPsych.data.addProperties({ child_age: s.child_age });
     }
 };
 

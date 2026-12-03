@@ -89,9 +89,52 @@ the "we schedule 30–45-minute sessions" line in an unmoderated study with a
       the Start button never unlocks. Add 10, or drop the question — CHS already
       knows the child's age precisely.
 
-- [ ] *(decide)* **First name.** Collected on the welcome screen, written to the
-      sheet as `firstName`, never used: not displayed, and not needed to join
-      rows, since `participantId` and `chsId` do that.
+- [x] **First name removed.** It was collected on the welcome screen and written
+      to the sheet as `firstName`, but never displayed and never needed to join
+      rows, since `participantId` and `chsId` do that. Gone from the screen and
+      from the data.
+
+---
+
+## 3b. Data sheet — restructured
+
+Was one row per child, 98 columns, 84 of them trial columns. Trial position
+lived in the column name, which is where order effects are hardest to model,
+and the header drifted every time the design changed: cutting the memory
+question orphaned 12 columns that older rows still had values in.
+
+Now two tabs, joined on `participantId`:
+
+| tab | grain | columns |
+|---|---|---|
+| `Sessions` | one row per child | 14 |
+| `Trials` | one row per trial | 15 |
+
+```r
+sessions <- read_sheet(url, sheet = "Sessions")
+trials   <- read_sheet(url, sheet = "Trials")
+dat <- trials |>
+  left_join(sessions, by = "participantId") |>
+  filter(isTest == "FALSE")
+```
+
+- `trialNum` is presentation order, 1-based — a real column, so order goes on
+  the right-hand side of a model without reshaping first.
+- `isTest` flags any session not launched from CHS (no `pid`, or no
+  `response_uuid`) or opened with a researcher URL param. `LOCAL_*` rows will
+  keep appearing during collection, since anyone can open the Pages URL.
+- Trial rows are written only for trials the child actually reached, so a child
+  who stops after two leaves two rows rather than two plus four blanks.
+- Dropping Prosocial now changes no structure at all: the writer reads the
+  trial count off the data instead of a hard-coded 6.
+
+- [ ] **Deploy the receiver.** `scripts/apps_script.gs` → Extensions > Apps
+      Script > select all > paste > Save. Then Deploy > Manage deployments >
+      edit > Version: **New version**. Saving alone does not update the live
+      URL. Do this *before* pushing the game, so the first post lands in a
+      receiver that understands it.
+- [ ] **Rename the old `Data` tab** to `Data_archive_wide`. Nothing writes to
+      it any more. The new tabs are created automatically on the first post.
 
 ---
 
@@ -102,7 +145,7 @@ the "we schedule 30–45-minute sessions" line in an unmoderated study with a
       If out, the pie needs handling: it is hard-coded to six slices and Ms.
       Fox's recorded line promises six, so either re-record that line or keep
       six slices and award them another way.
-- [ ] **First name** — keep or drop.
+- [x] **First name** — dropped.
 
 ---
 
@@ -110,10 +153,8 @@ the "we schedule 30–45-minute sessions" line in an unmoderated study with a
 
 - [ ] **Preview the whole study on CHS, end to end.** Never yet run for real.
       Watch for: the game tab actually opening; the CHS tab advancing by itself
-      off "Is the game finished?"; a row landing on the sheet's `Data` tab with
-      `chsId` filled in.
-- [ ] **Clear the test rows** from the `Data` tab. The header changed when the
-      memory question came out, so old rows no longer line up.
+      off "Is the game finished?"; a row landing on the `Sessions` tab with
+      `chsId` filled in and `isTest` reading `FALSE`; six rows on `Trials`.
 - [ ] **Check the thumbnail** (`forlick.jpg`): single focal element, no text or
       logo, legible small, rights to use, and — if it shows people — that it
       adds to the diversity of what is currently on the studies page.
