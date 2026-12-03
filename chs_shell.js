@@ -225,8 +225,8 @@ const exit_survey = { type: chsSurvey.ExitSurveyPlugin };
 // Debrief text started as the all-in-CHS experiment.js wording, plus three
 // things the CHS standards ask for: a concrete if-then prediction, a note that
 // one child's answers aren't read on their own, and that payment doesn't
-// depend on performance. Unlike the consent strings above, this is not
-// IRB-approved verbatim text, so it can be edited here.
+// depend on performance. This text is not IRB-approved verbatim, so it can be
+// edited here.
 const debrief = {
     type: jsPsychHtmlButtonResponse,
     stimulus: `<p style="padding: 1em; margin: 0 auto 4% auto; max-width: 950px; border: medium solid #87b79f; border-radius: 5px; background-color: #effbf5; font-size: 26px; line-height: 1.3;">
