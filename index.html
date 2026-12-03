@@ -106,14 +106,20 @@ const SHEETS = (function() {
 
     // Marks rows that aren't real data so they can be filtered out instead of
     // deleted by hand. A session counts as a test if it wasn't launched from
-    // CHS (no pid, or no response_uuid to join a video to) or if any researcher
-    // URL param is set. LOCAL_* ids will keep appearing during collection —
-    // anyone, crawlers included, can open the Pages URL without params.
+    // the CHS shell (no pid), if the shell says it is a CHS preview, or if any
+    // researcher URL param is set. LOCAL_* ids will keep appearing during
+    // collection — anyone, crawlers included, can open the Pages URL.
+    //
+    // Deliberately NOT keyed on chsId. CHS does not expose the response uuid
+    // to the page, so chsId is empty on real sessions too; keying on it would
+    // flag every genuine row as a test. participantId is the join key instead:
+    // the shell generates it, stamps it on the CHS response record, and passes
+    // it here, so the sheet and the CHS download meet on that column.
     const IS_TEST = (function() {
         try {
             const p = new URLSearchParams(window.location.search);
             if (!p.get('pid') && !p.get('participantId')) return 'TRUE';
-            if (!CHS) return 'TRUE';
+            if (p.get('preview')) return 'TRUE';
             for (const k of ['skip_intro','trial','dev','audit','rel','speed']) {
                 if (p.get(k)) return 'TRUE';
             }

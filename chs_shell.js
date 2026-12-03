@@ -48,6 +48,13 @@ const assigned_condition =
     jsPsych.randomization.sampleWithoutReplacement(CONDITION_TAGS, 1)[0]
     + "_" + Date.now();
 
+// Stamp it on EVERY row of the CHS response, not just the two trials that
+// carry it in their own data. This is the only key linking a CHS session —
+// and its consent and webcam video — to the game's rows in the Google Sheet,
+// since CHS never exposes its response uuid to the page. If it appears on
+// only a couple of rows, finding it means hunting through the frame data.
+jsPsych.data.addProperties({ participant_id: assigned_condition });
+
 // Where the game lives. Must be the GitHub Pages URL, not a local path.
 const GAME_URL = "https://ashleyjthomas.github.io/lick/";
 
@@ -135,13 +142,27 @@ const instructions_page2 = {
     data: { name: "instructions_page2" }
 };
 
-// CHS exposes the response UUID as a URL param; pass it to the game so the
-// Google Sheet row can be joined to the CHS session and its video. Built once,
-// up here, because both the button and the fallback link below need it.
+// Built once, up here, because both the button and the fallback link below
+// need it.
+//
+// pid (assigned_condition) is the real join key. It is generated in this tab
+// and stamped on every row of the CHS response record just above, so the
+// Google Sheet and the CHS data download meet on it.
+//
+// chsid is sent too, but expect it to be empty: CHS does not put the response
+// uuid in the page URL. It is here in case the platform ever starts doing so,
+// not as something to rely on.
+//
+// preview=1 tells the game not to count the row as real data. A CHS preview
+// looks exactly like a live session from the game's side, so without this the
+// run-throughs you do before launching would land in the sheet unflagged.
 const GAME_LINK = (function() {
     const chsid = new URLSearchParams(window.location.search).get('response_uuid') || '';
+    const isPreview = /(^|\/)preview(\/|$)/.test(window.location.pathname)
+                      || new URLSearchParams(window.location.search).get('preview');
     return `${GAME_URL}?pid=${encodeURIComponent(assigned_condition)}`
-         + `&chsid=${encodeURIComponent(chsid)}`;
+         + `&chsid=${encodeURIComponent(chsid)}`
+         + (isPreview ? '&preview=1' : '');
 })();
 
 const open_game = {
