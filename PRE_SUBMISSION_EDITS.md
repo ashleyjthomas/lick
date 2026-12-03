@@ -7,10 +7,7 @@ current code. Grouped by where the edit happens.
 
 ## 1. Study Ad — CHS web form ("Edit Study Ad")
 
-- [ ] **Title.** "Knowledge, Consent, and Sharing" is three abstract nouns, the
-      academic pattern the standards call out, and "Consent" with no context is
-      easy to misread. Options, all 3–5 words and drawn from the stimuli:
-      "Whose Kazoo Is It?", "Is That Okay?", "Jada's Drumsticks".
+- [x] **Title** — changed.
 
 - [ ] **Who Can Participate** — remove the language requirement (only permitted
       when the study is about language) and the restated age filter. Replace with:
@@ -140,11 +137,13 @@ dat <- trials |>
 
 ## 4. Decisions needed
 
-- [ ] **Title** — see above.
-- [ ] **Prosocial in or out.** Out takes the session from ~16–19 min to ~13–16.
-      If out, the pie needs handling: it is hard-coded to six slices and Ms.
-      Fox's recorded line promises six, so either re-record that line or keep
-      six slices and award them another way.
+- [x] **Title** — changed on CHS.
+- [x] **Prosocial stays in.** Six trials, ~16–19 minutes. The pie keeps its six
+      slices and Ms. Fox's recorded line stays true, so nothing to re-record.
+- [x] **Duration.** Settled by the above: ~16–19 min. The parent instructions
+      say "about 20 minutes" and the CHS Duration field should say 20 — a round
+      number slightly over the real figure, which is the right direction to err
+      and avoids re-pasting the shell for one word.
 - [x] **First name** — dropped.
 
 ---
