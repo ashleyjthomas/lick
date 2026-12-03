@@ -78,7 +78,10 @@ const SHEETS = (function() {
 
     // Web App URL from the Apps Script deployment (see scripts/apps_script.gs).
     // Set to '' or 'PASTE_ME' to disable upload; the CSV fallback still works.
-    const SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbz_OjC5tX2Ksj8UWRH4Pwnd5lATM1V98pZcv0fZVeXFg3gZSDAO8bq02y7fPt2aHPq3lQ/exec';
+    // Deployment of 2026-12-03, the first to write the two-tab layout. A NEW
+    // deployment gets a NEW URL — only "Manage deployments > New version"
+    // keeps the old one. If posts stop landing, check this first.
+    const SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwf-6EsTnBOChDZ4Visj1PWCaRU9_oWDBXiw3wghEoBUerBEVvazd8myjW41OAjj0PHUA/exec';
 
     // Two tables, not one wide row. The sheet gets a Sessions tab (one row per
     // child) and a Trials tab (one row per trial), joined on participantId.
