@@ -135,6 +135,40 @@ dat <- trials |>
 
 ---
 
+## 3c. CHS peer reviewer — run 2026-12-04
+
+Three points from a reviewer who went through the study. All three are fixed
+in code; the first needs a re-paste into CHS, the other two a push.
+
+- [x] **Fullscreen came before the camera permission prompt.** Chrome takes a
+      tab out of fullscreen in order to show that prompt, so the reviewer was
+      dropped straight back out of it and the step achieved nothing.
+      `enter_fullscreen` now runs *after* `video_config`, by which point
+      permission is granted for the origin and nothing later re-prompts.
+      **Re-paste `chs_shell.js` into Edit Study Design.**
+
+- [x] **The story videos were small.** They were pinned at 600px against a
+      1280×720 source — under half native size. Now a shared
+      `.lick4-story-video` class, capped at `min(980px, 90vw)` and `60vh`, so
+      they are still never upscaled and the Watch again / Next row stays above
+      the fold. Measured: 980×551 on a 1680-wide window (was 600×338), and
+      747×420 on a 1024×700 one, with both buttons on screen and no
+      scrollbar. Applies to the attention-check intro video too.
+
+- [x] **The pie was underexplained.** The whole explanation lived in a 12.4s
+      fox audio clip with nothing written on screen, so a child who talked
+      over her reached trial 1 with an unexplained tin in the corner. Added a
+      caption under the fox — "Every finished video earns one piece of pie.
+      Six pieces fills the whole tin." — and grew the spotlighted tin from
+      170px to 200px so its six empty slots are legible.
+
+One thing left alone, because fixing it means re-recording: the fox says "See
+the pie tin **down here**?" while the tin is spotlighted mid-screen beside
+her, and it only slides to the corner after the child clicks Next. If the
+audio is ever recut, that line is worth changing.
+
+---
+
 ## 4. Decisions needed
 
 - [x] **Title** — changed on CHS.
