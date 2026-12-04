@@ -7,8 +7,9 @@
 
      CHS tab                          game tab
      -------                          --------
+     video config (camera permission)
      fullscreen
-     video config + consent
+     consent
      start recording   ------>
      parent instructions
      opens game  ------------------>  index.html?pid=...&chsid=...
@@ -59,6 +60,11 @@ jsPsych.data.addProperties({ participant_id: assigned_condition });
 const GAME_URL = "https://ashleyjthomas.github.io/lick/";
 
 // === FULLSCREEN ================================================
+// Runs AFTER video_config, not before it. Chrome takes a tab out of
+// fullscreen to show the camera permission prompt, so asking first
+// means the parent is dropped straight back out of it. By the time
+// video_config has finished, permission is granted for the origin and
+// nothing later prompts again.
 const enter_fullscreen = {
     type: jsPsychFullscreen,
     fullscreen_mode: true,
@@ -297,8 +303,8 @@ const debrief = {
 // in experiment.js. Trade-off worth knowing: a family who abandons midway
 // leaves no address for the gift card.
 timeline.push(
-    enter_fullscreen,
     video_config,
+    enter_fullscreen,
     video_consent,
     start_rec,
     instructions_page1,
