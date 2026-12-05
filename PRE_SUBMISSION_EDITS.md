@@ -137,17 +137,19 @@ dat <- trials |>
 
 ## 3c. CHS peer reviewer — run 2026-12-04
 
-Three points from a reviewer who went through the study. All three are fixed
-in code; the first needs a re-paste into CHS, the other two a push.
+Three points from a reviewer who went through the study. All three are written
+and committed (`68b9e49`, `fbfa877`), but none is live, so they stay unticked:
+the first needs a re-paste into CHS Edit Study Design, the other two need a
+push to GitHub Pages. Tick each once it is actually deployed.
 
-- [x] **Fullscreen came before the camera permission prompt.** Chrome takes a
+- [ ] **Fullscreen came before the camera permission prompt.** Chrome takes a
       tab out of fullscreen in order to show that prompt, so the reviewer was
       dropped straight back out of it and the step achieved nothing.
       `enter_fullscreen` now runs *after* `video_config`, by which point
       permission is granted for the origin and nothing later re-prompts.
       **Re-paste `chs_shell.js` into Edit Study Design.**
 
-- [x] **The story videos were small.** They were pinned at 600px against a
+- [ ] **The story videos were small.** They were pinned at 600px against a
       1280×720 source — under half native size. Now a shared
       `.lick4-story-video` class, capped at `min(980px, 90vw)` and `60vh`, so
       they are still never upscaled and the Watch again / Next row stays above
@@ -155,7 +157,7 @@ in code; the first needs a re-paste into CHS, the other two a push.
       747×420 on a 1024×700 one, with both buttons on screen and no
       scrollbar. Applies to the attention-check intro video too.
 
-- [x] **The pie was underexplained.** The whole explanation lived in a 12.4s
+- [ ] **The pie was underexplained.** The whole explanation lived in a 12.4s
       fox audio clip with nothing written on screen, so a child who talked
       over her reached trial 1 with an unexplained tin in the corner. Added a
       caption under the fox — "Every finished video earns one piece of pie.
