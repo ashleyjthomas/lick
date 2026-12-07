@@ -1,32 +1,35 @@
-# Recording sheet — protagonist question for the Present trials
+# Recording sheet — protagonist question, all twelve
 
-Six clips. These add the protagonist-evaluation question to the three
-**Present** trials, which currently end after the child's own okay judgment
-and its certainty follow-up.
+One continuous file. **3-second silence between every clip.** Save as
+`audio/protagonist_recording.m4a` (or similar) and ping me — I'll split and
+name them.
 
-The Absent trials already ask this, phrased counterfactually because the girl
-did not see what happened:
+Total: **12 clips**, about 2 minutes of recording.
 
-> Would Jasmine think it was okay if she found out?
+## Why twelve and not six
 
-The Present trials need the past-tense form, because the girl was standing
-right there:
+Only six clips are new: the Present trials currently end after the child's own
+okay judgment, and this adds the protagonist question to them.
 
-> Did Jada think it was okay that her mom used her drumstick?
+The other six already exist, for the Absent trials. They are on the list
+anyway because these twelve clips sit on opposite sides of the same
+comparison — the Present six on every Present trial, the Absent six on every
+Absent trial. If the two halves are recorded in different sessions, the
+difference in voice lines up exactly with the consent manipulation. Re-reading
+the six existing lines costs about thirty seconds here and removes that
+entirely.
 
-## Which name goes with which instrument
+## Section 1 — Present trials (new)
 
-Each name is bound to one condition, and the instrument and verb follow from
-the condition, not from the name. Worth checking against the video before
-recording — the three Present names use three different combinations:
+The girl was standing there and saw it happen, so these are past tense. Each
+name carries a different instrument and verb, which follow from the condition
+rather than the name:
 
 | Name | Condition | Instrument | Verb |
 |---|---|---|---|
 | Jane | Prosocial | kazoo | touched |
 | Jocelyn | Saliva | kazoo | played |
 | Jada | Touch | **drumstick** | **used** |
-
-## The clips
 
 ### Clip 1 — `q_protagonist_okay_jane_mom.mp3`
 > Did Jane think it was okay that her mom touched her kazoo?
@@ -46,28 +49,47 @@ recording — the three Present names use three different combinations:
 ### Clip 6 — `q_protagonist_okay_jada_teacher.mp3`
 > Did Jada think it was okay that her teacher used her drumstick?
 
-## What happens once these exist
+## Section 2 — Absent trials (re-record, same wording as before)
+
+The girl was away, so these stay counterfactual. The mom and teacher versions
+are word for word the same — read each line twice, once per clip, so the two
+files stay separate.
+
+### Clip 7 — `q_protagonist_okay_jasmine_mom.mp3`
+> Would Jasmine think it was okay if she found out?
+
+### Clip 8 — `q_protagonist_okay_jasmine_teacher.mp3`
+> Would Jasmine think it was okay if she found out?
+
+### Clip 9 — `q_protagonist_okay_jenny_mom.mp3`
+> Would Jenny think it was okay if she found out?
+
+### Clip 10 — `q_protagonist_okay_jenny_teacher.mp3`
+> Would Jenny think it was okay if she found out?
+
+### Clip 11 — `q_protagonist_okay_julia_mom.mp3`
+> Would Julia think it was okay if she found out?
+
+### Clip 12 — `q_protagonist_okay_julia_teacher.mp3`
+> Would Julia think it was okay if she found out?
+
+## What I do once the file lands
+
+1. Split on the silences, convert, and name the twelve files.
+2. Keep the current six as `audio/backup_pre_present_protagonist/` rather than
+   overwriting them outright.
+3. Lift the protagonist block in `build_test_trial` (`index.html`, around line
+   990) out of its `if (t.consent === "Absent")` guard. That is the whole code
+   change — `protagonist_okay_audio(t)` already builds the filename from the
+   name and relation.
+4. Check a Present trial in the browser and confirm `protagInference` and
+   `protagCert` now arrive on Present rows as well as Absent ones.
 
 The certainty follow-up needs nothing new: `q_protag_certainty_ok.mp3` and
 `q_protag_certainty_notok.mp3` carry no name and are already recorded.
 
-The code change is small — the protagonist block in `build_test_trial`
-(`index.html`, around line 990) currently sits inside
-`if (t.consent === "Absent")`. Lifting it out of that guard is the whole
-change, because `protagonist_okay_audio(t)` already builds the filename from
-the name and relation. **Do not make that change before the six files are in
-`audio/`**, or the Present trials will request audio that does not exist.
+## One consequence to decide on
 
-## Two consequences worth deciding on
-
-**Length.** Each Present trial gains two screens, so the study grows by about
-a minute to a minute and a half: roughly 18–21 minutes rather than 16–19. The
-CHS Duration field currently says 20.
-
-**Voice.** These six clips sit opposite the six existing Absent clips in the
-same comparison. If they are recorded in a different session, a different
-room, or a synthesized voice, the difference in voice lines up exactly with
-the consent manipulation — every Present trial in one voice, every Absent
-trial in another. If anything other than the original setup is used, re-record
-all twelve `q_protagonist_okay_*` clips the same way rather than only the six
-new ones.
+Each Present trial gains two screens, so the study grows by about a minute to
+a minute and a half: roughly 18–21 minutes rather than 16–19. The CHS Duration
+field currently says 20.
