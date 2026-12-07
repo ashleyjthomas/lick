@@ -85,8 +85,28 @@ files stay separate.
 4. Check a Present trial in the browser and confirm `protagInference` and
    `protagCert` now arrive on Present rows as well as Absent ones.
 
-The certainty follow-up needs nothing new: `q_protag_certainty_ok.mp3` and
-`q_protag_certainty_notok.mp3` carry no name and are already recorded.
+## Still needed — two clips for the certainty follow-up
+
+This was wrong in the first version of this sheet, which said the follow-up
+needed nothing new. The existing `q_protag_certainty_ok.mp3` and
+`q_protag_certainty_notok.mp3` carry no name, but they do carry a tense: they
+ask it counterfactually, to match the Absent question. Straight after "Did
+Jocelyn think it was okay that her mom played her kazoo?", a follow-up
+starting "would" is the wrong tense.
+
+Two more clips, same single-take method, 3-second gaps:
+
+### Clip 13 — `q_protag_certainty_present_ok.mp3` (played after YES)
+> Did she think it was really okay, or just a little okay?
+
+### Clip 14 — `q_protag_certainty_present_notok.mp3` (played after NO)
+> Did she think it was really not okay, or just a little not okay?
+
+The on-screen line is already fixed — Present trials read "She thought it
+was okay" rather than "She would say okay". Until these two clips exist the
+text and the audio disagree slightly on Present trials, and the code still
+plays the "would" versions; wiring the switch is a two-line change once the
+files are in `audio/`.
 
 ## One consequence to decide on
 
