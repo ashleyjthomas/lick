@@ -383,8 +383,12 @@ function trial_audio_path(t) {
 const AUDIO = {
     q_certainty_ok:    "audio/q_certainty_ok.mp3",     // played after okay_judgment YES
     q_certainty_notok: "audio/q_certainty_notok.mp3",  // played after okay_judgment NO
+    // Absent trials: counterfactual, because the girl never saw it happen.
     q_protag_certainty_ok:    "audio/q_protag_certainty_ok.mp3",     // protagonist_inference YES
     q_protag_certainty_notok: "audio/q_protag_certainty_notok.mp3",  // protagonist_inference NO
+    // Present trials: past tense, because she was standing right there.
+    q_protag_certainty_present_ok:    "audio/q_protag_certainty_present_ok.mp3",
+    q_protag_certainty_present_notok: "audio/q_protag_certainty_present_notok.mp3",
     pie_slice_first:    "audio/fox_pie_slice_first.mp3",
     pie_slice_more:     "audio/fox_pie_slice_more.mp3",
     pie_slice_more_yum: "audio/fox_pie_slice_more_yum.mp3",
@@ -875,14 +879,13 @@ function okay_certainty_trial(extra_data, prior_name = "okay_judgment",
             // The protagonist follow-up was written when this question only ran
             // on Absent trials, where the girl never saw what happened and the
             // counterfactual "would" is right. On a Present trial she was
-            // standing there, so it reads as the wrong tense directly after
-            // "Did she think it was okay that...". The audio still says "would"
-            // in both — q_protag_certainty_present_{ok,notok}.mp3 are not
-            // recorded yet; see RECORDING_SHEET_present_protagonist.md.
+            // standing there, so both the line and the clip go to past tense.
             const isPresent = extra_data && extra_data.consent === "Present";
             const certAudio = isProtag
-                ? (isYes ? AUDIO.q_protag_certainty_ok : AUDIO.q_protag_certainty_notok)
-                : (isYes ? AUDIO.q_certainty_ok        : AUDIO.q_certainty_notok);
+                ? (isPresent
+                    ? (isYes ? AUDIO.q_protag_certainty_present_ok : AUDIO.q_protag_certainty_present_notok)
+                    : (isYes ? AUDIO.q_protag_certainty_ok         : AUDIO.q_protag_certainty_notok))
+                : (isYes ? AUDIO.q_certainty_ok : AUDIO.q_certainty_notok);
             const youSaid = isProtag
                 ? (isPresent ? "She thought it was" : "She would say")
                 : "You said";
@@ -1532,6 +1535,7 @@ function buildAuditAssetList() {
         "audio/q_attention_intro.mp3",
         "audio/q_certainty_ok.mp3", "audio/q_certainty_notok.mp3",
         "audio/q_protag_certainty_ok.mp3", "audio/q_protag_certainty_notok.mp3",
+        "audio/q_protag_certainty_present_ok.mp3", "audio/q_protag_certainty_present_notok.mp3",
         "audio/fox_pie_slice_first.mp3", "audio/fox_pie_slice_more.mp3",
         "audio/fox_pie_slice_more_yum.mp3",
         "audio/thanks.mp3",

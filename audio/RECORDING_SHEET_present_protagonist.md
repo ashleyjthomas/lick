@@ -85,7 +85,7 @@ files stay separate.
 4. Check a Present trial in the browser and confirm `protagInference` and
    `protagCert` now arrive on Present rows as well as Absent ones.
 
-## Still needed — two clips for the certainty follow-up
+## Certainty follow-up — recorded and wired in
 
 This was wrong in the first version of this sheet, which said the follow-up
 needed nothing new. The existing `q_protag_certainty_ok.mp3` and
@@ -102,11 +102,15 @@ Two more clips, same single-take method, 3-second gaps:
 ### Clip 14 — `q_protag_certainty_present_notok.mp3` (played after NO)
 > Did she think it was really not okay, or just a little not okay?
 
-The on-screen line is already fixed — Present trials read "She thought it
-was okay" rather than "She would say okay". Until these two clips exist the
-text and the audio disagree slightly on Present trials, and the code still
-plays the "would" versions; wiring the switch is a two-line change once the
-files are in `audio/`.
+Both are recorded, split and installed, and the code now picks the clip from
+the consent condition alongside the on-screen line:
+
+| | line on screen | clip |
+|---|---|---|
+| Present, answered yes | She thought it was okay | `q_protag_certainty_present_ok` |
+| Present, answered no | She thought it was not okay | `q_protag_certainty_present_notok` |
+| Absent, answered yes | She would say okay | `q_protag_certainty_ok` |
+| Absent, answered no | She would say not okay | `q_protag_certainty_notok` |
 
 ## One consequence to decide on
 
