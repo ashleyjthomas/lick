@@ -987,19 +987,23 @@ function build_test_trial(t) {
 
     sub.push(okay_certainty_trial({ run_index: t.run_index, cell_index: t.cell_index, protagonist: t.protagonist, condition: t.condition, consent: t.consent, relation: t.relation }));
 
-    if (t.consent === "Absent") {
-        sub.push(yes_no_trial({
-            audio_src: protagonist_okay_audio(t),
-            stimulus_html: "",
-            name: "protagonist_inference",
-            extra_data: { run_index: t.run_index, cell_index: t.cell_index, protagonist: t.protagonist, condition: t.condition, consent: t.consent, relation: t.relation }
-        }));
-        sub.push(okay_certainty_trial(
-            { run_index: t.run_index, cell_index: t.cell_index, protagonist: t.protagonist, condition: t.condition, consent: t.consent, relation: t.relation },
-            "protagonist_inference",
-            "protagonist_certainty"
-        ));
-    }
+    // Asked on every trial, not just the Absent ones. The wording differs with
+    // consent and lives in the audio, not here: Absent asks it
+    // counterfactually ("would she think it was okay if she found out?"),
+    // Present in the past tense, because the girl was standing there and saw
+    // it. protagonist_okay_audio builds the filename from the name and the
+    // relation, and each name belongs to one cell, so the right file follows.
+    sub.push(yes_no_trial({
+        audio_src: protagonist_okay_audio(t),
+        stimulus_html: "",
+        name: "protagonist_inference",
+        extra_data: { run_index: t.run_index, cell_index: t.cell_index, protagonist: t.protagonist, condition: t.condition, consent: t.consent, relation: t.relation }
+    }));
+    sub.push(okay_certainty_trial(
+        { run_index: t.run_index, cell_index: t.cell_index, protagonist: t.protagonist, condition: t.condition, consent: t.consent, relation: t.relation },
+        "protagonist_inference",
+        "protagonist_certainty"
+    ));
 
     // Per-trial attention check removed — manipulation is checked
     // once at the start (after the attention_intro video).
@@ -1502,7 +1506,7 @@ function buildAuditAssetList() {
         for (const r of ["mom", "teacher"]) {
             audios.push(`audio/q_okay_${n}_${r}.mp3`);
             audios.push(`audio/q_attention_${n}_${r}.mp3`);
-            if (t.consent === "Absent") audios.push(`audio/q_protagonist_okay_${n}_${r}.mp3`);
+            audios.push(`audio/q_protagonist_okay_${n}_${r}.mp3`);
         }
     }
     const videos = [

@@ -171,15 +171,41 @@ audio is ever recut, that line is worth changing.
 
 ---
 
+## 3d. Protagonist question added to the Present trials
+
+Every trial now asks what the girl herself thought, not just the Absent ones.
+The wording lives in the audio rather than the code: Absent stays
+counterfactual ("would she think it was okay if she found out?"), Present is
+past tense, because she was standing there.
+
+All twelve clips were recorded in one take, including the six that already
+existed. The six Present clips face the six Absent clips across the same
+comparison, so recording only the new half would have put a change of voice
+exactly on the consent manipulation. The old six are in
+`audio/backup_pre_present_protagonist/`.
+
+Both consent conditions now run the same six screens: animation, okay,
+okay-certainty, protagonist, protagonist-certainty, pie slice. `protagInference`
+and `protagCert` arrive on every trial row instead of half of them — no schema
+change, the columns already existed.
+
+- [ ] **Spot-check the clips.** The split was by silence, so the twelve
+      segments were named in the order they were read. Play one Present and
+      one Absent clip and confirm the words match the file name. This is the
+      one thing that cannot be verified from the audio automatically.
+
+---
+
 ## 4. Decisions needed
 
 - [x] **Title** — changed on CHS.
 - [x] **Prosocial stays in.** Six trials, ~16–19 minutes. The pie keeps its six
       slices and Ms. Fox's recorded line stays true, so nothing to re-record.
-- [x] **Duration.** Settled by the above: ~16–19 min. The parent instructions
-      say "about 20 minutes" and the CHS Duration field should say 20 — a round
-      number slightly over the real figure, which is the right direction to err
-      and avoids re-pasting the shell for one word.
+- [ ] **Duration.** Was ~16–19 min, and the parent instructions say "about 20
+      minutes". Adding the protagonist question to the Present trials (see 3d)
+      puts it at roughly 18–21, so 20 is now at the bottom of the range rather
+      than above it. Either set the CHS Duration field to 25, or re-time a
+      full run and keep 20 if it holds.
 - [x] **First name** — dropped.
 
 ---
