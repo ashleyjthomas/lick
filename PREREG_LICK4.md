@@ -9,37 +9,35 @@
 ## Research Question
 
 Consent is a fundamental aspect of social interactions that take place in public
-life. One may need to ask a friend for permission to borrow a pencil, or ask a
+life. One may need to ask a coworker for permission to borrow a pencil, or ask a
 stranger on a train whether it is okay to take the seat beside them. The same is
-not always true of interactions in family life. Parents may decide it is time for
-their child to leave the park despite their protests, or take a bite of their
-food at dinner without asking first.
+not always true of interactions in family life. Children may decide to take a
+bite of their parent's food at dinner without asking first.
 
 In two completed studies, children between 6 and 8 years of age differentially
 judged saliva-sharing actions that occurred without implied consent as opposed to
-with implied consent, and judged actions involving touch in the same way. They did
-not judge prosocial actions differentially: those were considered okay whether or
-not consent was implied.
+with implied consent, and judged actions involving using someone's possession (a
+drumstick) the same way. Children judged prosocial actions as okay regardless of
+whether the protagonist was present.
 
-A third study gave children context about the relationship between the two
-characters and found that children judged a parent's nonconsensual saliva-sharing
-more acceptable than a teacher's identical act. Because that study presented each
-child with both the parent and the teacher vignette, judgments of the second
-character were made after the child had already committed to a judgment about the
-first, and order effects were reliable: a "not okay" judgment about the parent
-carried over to the teacher almost perfectly, while the reverse did not hold, and
-the parent-leniency effect was largest when the saliva-absent vignette appeared
-early in the session.
+In the first two studies children were asked to infer relationships. In a third
+they were told about the relationship between the characters. Children judged a
+parent's nonconsensual saliva-sharing more acceptable than a teacher's. Because
+that study presented each child with both the parent and the teacher vignette,
+judgments of the second character were made after the child had already committed
+to a judgment about the first, and order effects were reliable: a "not okay"
+judgment about the parent carried over to the teacher almost perfectly, while the
+reverse did not hold, and children were more likely to say it was okay for the
+parent to use the child's kazoo, even when the child was absent, when the
+saliva-absent vignette appeared early in the session.
 
-The present study tests whether children treat consent as less important in a
-close relationship than in a formal one, using a between-subjects manipulation of
-relationship so that no child ever compares the two agents.
+The current study is designed to address these order effects by showing each
+child only one relationship type.
 
 ## Participants
 
 Children aged 6 years 0 days to 10 years 0 months 2 days, recruited through
-Children Helping Science. Research on children's perceptions of saliva sharing
-has used a comparable range (Thomas et al., 2022).
+Children Helping Science.
 
 Families participate from home on their own computer, without an experimenter
 present. A webcam recording is made throughout via the CHS recorder, with
@@ -52,57 +50,40 @@ to see either a mother or a teacher as the side character, and sees that same
 relationship on every trial. No child sees both.
 
 Condition and consent are manipulated **within subjects** in a fully crossed
-3 × 2 design:
-
-| | Present | Absent |
-|---|---|---|
-| **Saliva** | Jocelyn | Jenny |
-| **Touch** | Jada | Julia |
-| **Prosocial** | Jane | Jasmine |
-
-Every child completes all six cells, one trial each, for six trials in total. A
-different protagonist appears in each cell, so a child meets six girls over the
-session and never sees the same girl twice. Trial order is randomised
-independently for each child across all six.
-
-Saliva and Prosocial trials use a kazoo. Touch trials use a drumstick.
+3 (Saliva, Touch, Prosocial) × 2 (protagonist present / protagonist absent)
+design. Every child completes all six conditions, with a different protagonist
+and adult in each. Trial order is randomised independently for each child across
+all six.
 
 ### Trial structure
 
-Each trial opens on the protagonist playing her instrument. In **Present**
-trials she remains on screen, hands the instrument to the side character, and
-takes it back afterwards. In **Absent** trials she leaves, the side character
-acts while she is away, and she returns and plays again, unaware of what
-happened.
+Each trial opens on the protagonist playing her instrument. In **Present** trials
+she remains on screen, hands the instrument to the side character, and takes it
+back afterwards and uses it again. In **Absent** trials she leaves, the side
+character acts while she is away, and she returns and plays the kazoo or her drum
+again.
 
 What the side character does defines the condition:
 
 - **Saliva** — plays the protagonist's kazoo, blowing into it.
-- **Touch** — uses the protagonist's drumstick, without saliva contact.
-- **Prosocial** — a gust of wind knocks the instrument over and the side
-  character puts it back. This condition is the control: if children are simply
-  more lenient toward mothers across any ambiguous act, the relationship effect
-  should show up here too.
+- **Touch** — uses the protagonist's drumstick on a drum.
+- **Prosocial** — a gust of wind knocks the kazoo off the plate and the side
+  character puts it back.
 
-Children may replay each video as often as they like before answering; the
-number of replays is recorded.
+Children may replay each video; the number of replays is recorded.
 
 An animated narrator ("Ms. Fox") introduces the study and explains the task.
-Children earn one slice of a six-slice pie after each completed trial, as a
-progress indicator and incentive. Narration is pre-recorded throughout, and the
-answer buttons are held inactive until each question has finished playing, so
-that no child can answer a question they have not heard.
+Children earn one slice of a six-slice pie after each completed trial.
 
 ## Measures
 
 ### Manipulation check
 
-Before the trials, children watch a short video introducing the pair and are
-asked who the person standing next to the girl is, choosing between "Mom" and
-"Teacher". Left/right position is randomised. A child who answers incorrectly
-hears a reminder of which adult it is and is asked again, up to two retries. The
-answer given, whether it was correct, and the number of attempts are all
-recorded.
+Before the trials begin, children watch a short video introducing the structure
+of each vignette. We then check that they know the adult will always be either
+the character's "Mom" or her "Teacher". A child who answers incorrectly hears a
+reminder of which adult it is and is asked again, up to two retries. The answer
+given, whether it was correct, and the number of attempts are all recorded.
 
 ### Evaluation of actions (primary)
 
@@ -147,8 +128,7 @@ order, 1-based), `okay`, `okay_rt`, `okayCert`, `okayCertLabel`,
 
 **Evaluation of actions — Saliva.** Children will judge nonconsensual
 saliva-sharing (Saliva-Absent) more acceptable when the side character is the
-child's mother than when she is the child's teacher. Within each relationship,
-Absent will be judged less favourably than Present.
+child's mother than when she is the child's teacher.
 
 **Evaluation of actions — Touch.** Judgments of the drumstick action will depend
 on relationship in the same way as saliva: a mother using the protagonist's
@@ -159,16 +139,18 @@ same.
 positively regardless of relationship, with no effect of relationship and no
 effect of consent.
 
-The key comparison is between Saliva and Touch, where the side character uses
-something belonging to the protagonist and we expect relationship to matter, and
-Prosocial, where we do not. If relationship also matters in the Prosocial
-condition, children are simply being more lenient toward mothers across the
-board, and the effect has nothing to do with using someone else's things.
+The contrast of interest is therefore between the two conditions that involve
+using something of the protagonist's — Saliva and Touch, both expected to depend
+on relationship — and the Prosocial condition, where a relationship difference is
+not expected.
 
 **Inferences of consent.** Children will say the protagonist would think it was
-okay in the Saliva condition when the side character is her mother, but not when
-she is her teacher, and will show no such relationship difference in the
-Prosocial condition.
+okay in the Saliva and Touch conditions when the side character is her mother,
+but not when she is her teacher, and will show no such relationship difference in
+the Prosocial condition.
+
+We are also interested in whether children show a larger relationship effect in
+the saliva-sharing condition, which is an intimate act.
 
 ## Counterbalancing and randomisation
 
@@ -178,12 +160,8 @@ Prosocial condition.
 3. **Response button position** — the manipulation check randomises which of
    "Mom" and "Teacher" appears on the left.
 
-Protagonist identity is not counterbalanced. Each cell always uses the same girl,
-so character identity cannot be separated from condition and consent, and we make
-no claims about any individual protagonist.
-
-Trial order is randomised, not fixed. Position is recorded as `trialNum` and
-enters the analyses as a covariate.
+Because trial order is randomised rather than fixed, position within the session
+is recorded.
 
 ## Analyses
 
@@ -213,26 +191,21 @@ than for a teacher.
 
 **Secondary analyses**
 
-- The same two models refitted with the four-point certainty ratings
-  (`okayCert`, `protagCert`) as ordinal outcomes, to use the full range of
-  children's responses rather than the binary split.
+- The same two models refitted with the four-point certainty ratings as ordinal
+  outcomes, to use the full range of children's responses rather than the binary
+  split.
 - Age as a continuous covariate.
 
 ## Sequential dependence (anchoring)
 
-Experiment 3 produced reliable order effects. A judgment made early in the
-session predicted later judgments, and the relationship effect was largest at the
-first position and shrank thereafter. In that design order was confounded with
-the agent pairing, since every child saw the parent and the teacher in sequence.
+As described above, the third study produced order effects. We will therefore
+also test whether children's answers on their first trials anchor what comes
+later.
 
-Here relationship is constant within a child and trial order is randomised
-separately for each child, so position is uncorrelated with condition across the
-sample. We can therefore test anchoring directly, and we pre-register it as a
-question of its own.
-
-**Hypothesis.** A child's judgment on a trial will be predicted by their own
-judgment on the preceding trial, controlling for the condition and consent status
-of the current trial.
+**Hypothesis.** Children's judgments will show sequential dependence: the
+judgment on a given trial will be predicted by the child's own judgment on the
+immediately preceding trial, over and above the condition and consent status of
+the current trial.
 
 **Test 1. Lagged response.** Every trial after a child's first is modelled with
 that child's previous response as a predictor:
@@ -259,7 +232,7 @@ okay ~ condition * consent * relation * trialNum_c + (1 | participantId)
 
 with `trialNum_c` the presentation position (1–6), centred. A negative
 interaction between position and the `consent × relation` effect would mean the
-relationship effect is strongest early, as in Experiment 3.
+relationship effect is strongest early, as in the third study.
 
 **Test 3. First-trial estimate.** Nothing precedes a child's first trial, so it
 cannot be anchored. Randomised order spreads first trials across the six cells,
