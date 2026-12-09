@@ -80,9 +80,9 @@ What the side character does defines the condition:
 - **Saliva** — plays the protagonist's kazoo, blowing into it.
 - **Touch** — uses the protagonist's drumstick, without saliva contact.
 - **Prosocial** — a gust of wind knocks the instrument over and the side
-  character puts it back. This condition checks that any effect is specific to
-  acts involving saliva or another's belongings, rather than general leniency
-  toward one relationship across any ambiguous act.
+  character puts it back. This condition is the control: if children are simply
+  more lenient toward mothers across any ambiguous act, the relationship effect
+  should show up here too.
 
 Children may replay each video as often as they like before answering; the
 number of replays is recorded.
@@ -159,12 +159,11 @@ same.
 positively regardless of relationship, with no effect of relationship and no
 effect of consent.
 
-The contrast of interest is therefore between the two conditions that involve
-using something of the protagonist's — Saliva and Touch, both expected to depend
-on relationship — and the Prosocial condition, where a relationship difference is
-not expected. A relationship effect in the Prosocial condition would indicate
-general leniency toward mothers rather than anything specific to acting on
-another person's belongings.
+The key comparison is between Saliva and Touch, where the side character uses
+something belonging to the protagonist and we expect relationship to matter, and
+Prosocial, where we do not. If relationship also matters in the Prosocial
+condition, children are simply being more lenient toward mothers across the
+board, and the effect has nothing to do with using someone else's things.
 
 **Inferences of consent.** Children will say the protagonist would think it was
 okay in the Saliva condition when the side character is her mother, but not when
@@ -179,13 +178,12 @@ Prosocial condition.
 3. **Response button position** — the manipulation check randomises which of
    "Mom" and "Teacher" appears on the left.
 
-Protagonist identity is fixed to cell rather than counterbalanced: each cell
-always uses the same girl. Character identity is therefore not separable from
-condition and consent, and no claim is made about any individual protagonist.
+Protagonist identity is not counterbalanced. Each cell always uses the same girl,
+so character identity cannot be separated from condition and consent, and we make
+no claims about any individual protagonist.
 
-Because trial order is randomised rather than fixed, position within the session
-is recorded as `trialNum` and is available as a covariate rather than being held
-constant.
+Trial order is randomised, not fixed. Position is recorded as `trialNum` and
+enters the analyses as a covariate.
 
 ## Analyses
 
@@ -222,21 +220,21 @@ than for a teacher.
 
 ## Sequential dependence (anchoring)
 
-The third study in this series produced reliable order effects: a judgment made
-early in the session predicted later judgments, and the relationship effect was
-largest at the first position and attenuated thereafter. Those effects were
-confounded with the design, because every child saw the two agents in a fixed
-pairing. Here, relationship is held constant within a child and trial order is
-randomised independently for each child, so position is orthogonal to condition
-across the sample. That makes anchoring directly testable rather than a nuisance,
-and we pre-register it as a question in its own right.
+Experiment 3 produced reliable order effects. A judgment made early in the
+session predicted later judgments, and the relationship effect was largest at the
+first position and shrank thereafter. In that design order was confounded with
+the agent pairing, since every child saw the parent and the teacher in sequence.
 
-**Hypothesis.** Children's judgments will show sequential dependence: the
-judgment on a given trial will be predicted by the child's own judgment on the
-immediately preceding trial, over and above the condition and consent status of
-the current trial.
+Here relationship is constant within a child and trial order is randomised
+separately for each child, so position is uncorrelated with condition across the
+sample. We can therefore test anchoring directly, and we pre-register it as a
+question of its own.
 
-**Test 1 — lagged response.** Each trial after a child's first is modelled with
+**Hypothesis.** A child's judgment on a trial will be predicted by their own
+judgment on the preceding trial, controlling for the condition and consent status
+of the current trial.
+
+**Test 1. Lagged response.** Every trial after a child's first is modelled with
 that child's previous response as a predictor:
 
 ```
@@ -247,40 +245,35 @@ where `prev_okay` is the child's response on the preceding trial, effect-coded
 (−0.5 / +0.5), with each child's first trial dropped. A 95% credible interval for
 `prev_okay` excluding 0 is evidence of anchoring.
 
-The random intercept absorbs stable between-child differences in overall
-willingness to say "okay", so a residual lag effect reflects trial-to-trial
-dependence rather than a child simply having a consistent disposition. This is
-the usual argument for a lagged term in a mixed model, and it is an argument
-rather than a guarantee: `prev_okay` is itself a response, not an assigned
-condition, and the estimate should be read as consistent with anchoring rather
-than as establishing it.
+The random intercept absorbs stable differences between children in how readily
+they say "okay", so a lag effect on top of it reflects dependence between
+successive trials. We note the obvious caveat: `prev_okay` is a response, not an
+assigned condition, so the evidence here is correlational.
 
-**Test 2 — attenuation with position.** Whether the effects of interest shrink as
-the session proceeds:
+**Test 2. Attenuation with position.** Whether the relationship effect shrinks as
+the session goes on:
 
 ```
 okay ~ condition * consent * relation * trialNum_c + (1 | participantId)
 ```
 
 with `trialNum_c` the presentation position (1–6), centred. A negative
-interaction between position and the focal `consent × relation` effect would
-indicate the relationship effect is strongest early, as in the third study.
+interaction between position and the `consent × relation` effect would mean the
+relationship effect is strongest early, as in Experiment 3.
 
-**Test 3 — first-trial estimate.** Each child's first trial is, by construction,
-unanchored: nothing precedes it. Because order is randomised, first trials are
-distributed at random across the six cells, giving a fully between-subjects
-estimate immune to any sequential dependence.
+**Test 3. First-trial estimate.** Nothing precedes a child's first trial, so it
+cannot be anchored. Randomised order spreads first trials across the six cells,
+so these judgments give a between-subjects estimate that sequential dependence
+cannot affect.
 
-This will be reported descriptively alongside the full-sample estimate, and is
-**not** powered as a confirmatory test. At a total N of 76, roughly 13 children
-would meet Saliva-Absent first, about 6 per relationship arm. It is reported
-because it is the one estimate in the design that cannot be contaminated by
-anchoring, not because it can settle anything on its own.
+We will report it next to the full-sample estimate. It is underpowered: at
+N = 76, about 13 children meet Saliva-Absent first, roughly 6 per arm. We report
+it for comparison, not as a test.
 
-**Test 4 — response invariance.** The proportion of children giving the same
-answer on all six trials will be reported, against the proportion expected if
-answers were independent given condition. An excess identifies children who are
-not discriminating between conditions. [DECISION: report only, or exclude?]
+**Test 4. Response invariance.** We will report how many children gave the same
+answer on all six trials, against the number expected if answers were independent
+given condition. A child who answers identically throughout is not discriminating
+between conditions. [DECISION: report only, or grounds for exclusion?]
 
 ## Inference criteria
 
@@ -298,9 +291,8 @@ for parent (15/34) against 15.0% for teacher (6/40). Treated as a planning
 estimate (two-sample test of proportions, α = .05 two-tailed, 80% power), this
 implies roughly 38 children per relationship arm, about 76 in total.
 
-That figure rests on a post-hoc, order-restricted subsample and should be treated
-as a lower bound rather than a confirmatory power analysis. A target of 50–60 per
-arm would be more robust.
+That figure comes from a post-hoc, order-restricted subsample, so treat it as a
+lower bound. A target of 50–60 per arm would be safer.
 
 ## Exclusion criteria
 
