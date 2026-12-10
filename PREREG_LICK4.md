@@ -126,31 +126,54 @@ order, 1-based), `okay`, `okay_rt`, `okayCert`, `okayCertLabel`,
 
 ## Hypotheses
 
-**Evaluation of actions — Saliva.** Children will judge nonconsensual
-saliva-sharing (Saliva-Absent) more acceptable when the side character is the
-child's mother than when she is the child's teacher.
+The broader claim is that a close relationship permits actions that would
+otherwise need consent. This covers both of the protagonist's possessions, the
+kazoo and the drumstick. We expect closeness to do a second thing as well: to
+affect whether an intimate action is permissible at all, independently of
+consent.
 
-**Evaluation of actions — Touch.** Judgments of the drumstick action will depend
-on relationship in the same way as saliva: a mother using the protagonist's
-drumstick without consent will be judged more acceptable than a teacher doing the
-same.
+We take each condition on its own terms and ask the same question in each:
+does the relationship between the two characters change how much it matters
+whether the protagonist was there?
 
-**Evaluation of actions — Prosocial.** Children will judge the prosocial action
-positively regardless of relationship, with no effect of relationship and no
-effect of consent.
+**Saliva (the kazoo).** Children should judge the action less acceptable when
+the protagonist is absent than when she is present. That difference should be
+smaller when the side character is the mother than when she is the teacher,
+because a mother may use her child's things without asking. We therefore predict
+an interaction between the protagonist's presence and the relationship, carried
+mainly by the absent cells: mother more acceptable than teacher when the
+protagonist is away.
 
-The contrast of interest is therefore between the two conditions that involve
-using something of the protagonist's — Saliva and Touch, both expected to depend
-on relationship — and the Prosocial condition, where a relationship difference is
-not expected.
+We expect closeness to matter in this condition for a second reason as well.
+Sharing saliva is an intimate act, and intimacy may be more acceptable with a
+mother whether or not anyone consented. If so, there will also be a relationship
+difference when the protagonist is present.
+
+**Touch (the drumstick).** The same prediction about consent, with no
+expectation about intimacy. Using someone's drumstick without asking should be
+more acceptable for a mother than for a teacher, so we again predict an
+interaction between presence and relationship. When the protagonist is present
+and does not object, consent has been given, and the relationship should not
+matter. These cells have not been run with a relationship manipulation before.
+
+**Prosocial.** We expect children to judge the prosocial action positively
+throughout: no effect of the protagonist's presence, no effect of relationship,
+and no interaction. Nobody needs permission to put a kazoo back where it belongs.
+This is the control. If children are simply more lenient toward mothers across
+any ambiguous act, the relationship effect should appear here too.
+
+**Comparing the conditions.** Two further patterns follow from the account but
+are reported descriptively rather than tested (see Sample size). First, if
+intimacy matters over and above consent, the interaction should be larger in the
+Saliva condition than in the Touch condition, and a relationship difference
+should appear in Saliva-Present with no counterpart in Touch-Present. Second, a
+teacher sharing saliva without consent may be judged more harshly than the two
+influences acting separately would imply.
 
 **Inferences of consent.** Children will say the protagonist would think it was
 okay in the Saliva and Touch conditions when the side character is her mother,
 but not when she is her teacher, and will show no such relationship difference in
 the Prosocial condition.
-
-We are also interested in whether children show a larger relationship effect in
-the saliva-sharing condition, which is an intimate act.
 
 ## Counterbalancing and randomisation
 
@@ -165,29 +188,51 @@ is recorded.
 
 ## Analyses
 
-Primary models, fitted in R with default priors, consistent with the earlier
-studies in this series:
+Models are fitted with `brm` (Bürkner, 2017) using default priors, as in
+Experiments 1 to 3. We report the ROPE and the 95% credible interval for each
+effect, and treat a ROPE below 2.5% as meaningful.
 
-**Evaluation of actions**
-
-```
-okay ~ condition * consent * relation + (1 | participantId)
-```
-
-**Inferences of consent**
+Each condition is analysed separately. Within Saliva, within Touch, and within
+Prosocial we fit
 
 ```
-protagInference ~ condition * consent * relation + (1 | participantId)
+okay            ~ consent * relation
+protagInference ~ consent * relation
 ```
 
-where `condition` is Saliva / Touch / Prosocial, `consent` is Present / Absent
-(both within subjects), and `relation` is Mom / Teacher (between subjects). Each
-child contributes exactly one observation per condition × consent cell, so a
-random intercept is estimable but random slopes are not.
+where `consent` is protagonist present / absent, manipulated within subjects, and
+`relation` is Mom / Teacher, manipulated between subjects. We do not fit an
+omnibus model across conditions and do not test a three-way interaction.
 
-The focal test is the `consent × relation` interaction within the Saliva
-condition: whether the penalty for acting without consent is smaller for a mother
-than for a teacher.
+Each child contributes two trials to each condition, one present and one absent.
+The interaction is therefore a between-subjects comparison of a within-child
+difference, and we report it in two equivalent forms: as the `consent × relation`
+term of the model above fitted at the trial level with a random intercept for
+child, and as a child-level difference score, absent minus present on the
+probability scale, compared between the two relationship arms. The second form
+handles the dependence exactly and is not sensitive to how close a cell sits to
+ceiling.
+
+**Confirmatory tests.** One per condition, each the `consent × relation`
+interaction:
+
+1. **Saliva.** Predicted positive: the drop from present to absent is smaller for
+   the mother than for the teacher.
+2. **Touch.** Predicted positive, in the same direction.
+3. **Prosocial.** Predicted null. Under the inference criteria below, 0 falling
+   inside the credible interval is positive evidence that relationship does not
+   modify the effect of consent here.
+
+Within each condition we also report both main effects. The relationship effect
+in Saliva-Absent is the quantity Experiment 3 reported, so the two studies can be
+placed side by side.
+
+**Reported descriptively**, not powered as tests (see Sample size): the size of
+the Saliva interaction against the size of the Touch interaction, and the
+relationship effect in Saliva-Present against the same effect in Touch-Present.
+
+As in the earlier experiments, we also report Bayesian binomial tests of each
+cell against chance, with default priors, and give Bayes factors.
 
 **Secondary analyses**
 
@@ -265,7 +310,12 @@ estimate (two-sample test of proportions, α = .05 two-tailed, 80% power), this
 implies roughly 38 children per relationship arm, about 76 in total.
 
 That figure comes from a post-hoc, order-restricted subsample, so treat it as a
-lower bound. A target of 50–60 per arm would be safer.
+lower bound. It also prices a simpler quantity than the confirmatory tests: a
+relationship difference in a single cell, rather than an interaction between
+presence and relationship. The binding constraint is the Touch interaction, which
+has not been measured and is expected to be the smaller of the two real effects.
+A simulation targeting the three per-condition interactions directly is pending,
+and will set the final target.
 
 ## Exclusion criteria
 
