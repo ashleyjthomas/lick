@@ -387,12 +387,29 @@ const CB_CONSENT_FIRST = (function() {
 console.log("[LICK-4] CB_CONSENT_FIRST =", CB_CONSENT_FIRST);
 
 const trial_order = (function() {
-    const order = jsPsych.randomization.shuffle([...Array(6).keys()]);
-    // Shuffle freely, then swap the two slots of any pair that came out the
-    // wrong way round. Only the within-pair sequence is constrained: which
-    // CONDITION sits at which position stays random, which is what keeps
-    // Prosocial usable as a control for position effects. Pinning a condition
-    // to fixed slots would confound that condition with fatigue and practice.
+    // Prosocial runs last, in positions 5-6. Added 2026-12-12.
+    //
+    // With Prosocial free to land anywhere, "a Prosocial trial came earlier"
+    // was correlated r = .88 with trial position across the first 29 children,
+    // so the two could not be told apart at any N — collecting more children
+    // would not have fixed it. Position-matched, children who had already seen
+    // a Prosocial trial rated the intimate ones lower (3.07 vs 3.64 over
+    // positions 2-5), but the pooled coefficient ran the other way because
+    // ratings drift upward across the session. Pinning removes the question
+    // from the four trials the study is actually about, and moves them to the
+    // freshest positions.
+    //
+    // The within-pair consent counterbalance below still applies to the
+    // Prosocial pair, so Prosocial remains a control for ORDER effects — the
+    // one that showed 0.00 in both order arms while Saliva and Touch doubled.
+    // What it no longer controls is drift across session position.
+    const isPros    = i => CELLS[i].condition === "Prosocial";
+    const positions = [...Array(6).keys()];
+    const order = jsPsych.randomization.shuffle(positions.filter(i => !isPros(i)))
+           .concat(jsPsych.randomization.shuffle(positions.filter(isPros)));
+    // Then swap the two slots of any pair that came out the wrong way round.
+    // Both members of a pair sit in the same block, so this never moves a
+    // Prosocial trial out of positions 5-6.
     for (const condition of CONDITIONS) {
         const lead   = CELLS.findIndex(c => c.condition === condition && c.consent === CB_CONSENT_FIRST);
         const follow = CELLS.findIndex(c => c.condition === condition && c.consent !== CB_CONSENT_FIRST);

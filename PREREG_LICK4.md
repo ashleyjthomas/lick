@@ -244,11 +244,8 @@ is an unbalanced nuisance source — the realized split in the first 29 children
 was 9/8 for mothers and 4/8 for teachers in the Saliva condition. Counterbalanced,
 it is balanced by design and estimable.
 
-Condition position is deliberately left random rather than fixed. Pinning any
-condition to fixed slots would confound that condition with practice and
-fatigue, and would specifically destroy the Prosocial condition's usefulness as
-a control for position effects, which is the evidence that motivated this
-amendment.
+Saliva and Touch positions remain randomized within trials 1–4. See A1.2 for
+the Prosocial condition's position.
 
 **Analysis.** The primary per-condition models are unchanged. `cbConsentFirst`
 will be reported as a descriptive balance check. Order will be added as a
@@ -262,7 +259,42 @@ This study is not powered for the three-way term; it is reported as
 exploratory. Data collected before this amendment are analyzed together with
 later data, with a pre-amendment indicator available as a robustness check.
 
-## A1.2 Exclusion criteria added
+## A1.2 Prosocial trials are fixed to the last two positions
+
+**Registered procedure.** All six trials randomized, so the two Prosocial
+trials fell anywhere in the sequence.
+
+**Amended procedure.** The two Prosocial trials occupy positions 5 and 6. The
+four Saliva and Touch trials occupy positions 1–4 in randomized order. The
+within-pair consent counterbalance of A1.1 still applies to all three
+conditions, including Prosocial.
+
+**Reason.** Under the registered procedure, whether a child had already seen a
+Prosocial trial was correlated r = .88 with trial position, because both count
+up through the session. The two cannot be separated at any sample size; this is
+a structural property of the design, not something more data would resolve. In
+the first 29 children the two candidate explanations pointed opposite ways:
+holding trial position fixed, children who had already seen a Prosocial trial
+rated the intimate trials lower (3.07 vs 3.64 over positions 2–5), while the
+pooled regression coefficient ran the other way because ratings drift upward
+across the session (position alone b = +0.11, t = 2.58; adding prior-Prosocial
+count to that model gave χ²(1) = 2.11, p = .15). Fixing Prosocial last removes
+this from the four trials the study is about and places them at the least
+fatigued positions.
+
+**What this costs.** Prosocial can no longer be used to check whether ratings
+drift across session position, and the Prosocial/intimate comparison is no
+longer position-matched. Prosocial remains a control for *order* effects, which
+is the comparison that motivated A1.1: because the consent counterbalance still
+applies to the Prosocial pair, the finding that Prosocial showed no consent-order
+effect in either order arm while Saliva and Touch roughly doubled remains
+testable.
+
+**Not a hypothesis under test.** Whether seeing a Prosocial trial first lowers
+subsequent intimate ratings is not a question this study is designed to answer,
+and no analysis will test it.
+
+## A1.3 Exclusion criteria added
 
 The registered exclusion criteria did not cover three cases that arose in the
 first 29 children. Added:
@@ -283,7 +315,7 @@ first 29 children. Added:
 preliminary data completed all six trials in the game but never returned to the
 CHS tab to finish the response. Their trial data are complete and are retained.
 
-## A1.3 Outcome scale clarified
+## A1.4 Outcome scale clarified
 
 The registered primary outcome is the binary `okay` judgment, and it remains
 the confirmatory outcome. The certainty follow-up yields a 4-point ordinal
