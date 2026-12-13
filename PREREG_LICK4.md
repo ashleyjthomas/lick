@@ -211,3 +211,85 @@ sibling supplying answers or discussing the events, the child is excluded. A
 procedural or technical error occurred, such that the child did not see the
 required events: video or audio that failed to load, or a session interrupted
 partway. `audioFailures` and `nTrialsCompleted` are recorded to support this.
+
+---
+
+# Amendment 1 — 2026-12-12
+
+Everything above is the text as registered on 2026-12-10 and is unchanged. This
+amendment adds a counterbalancing factor and a set of exclusion rules. It was
+written after inspecting preliminary data from 29 children, so the material
+below is not blind to those data; the first preregistered look remains at
+N = 100 and the 29 children described here are counted toward it.
+
+## A1.1 Within-pair consent order is now counterbalanced
+
+**Registered procedure.** "Trial order — all six trials are randomized."
+
+**Amended procedure.** Each child is randomly assigned, between subjects, to one
+of two orders: the no-consent (Absent) trial precedes the consent (Present)
+trial in all three conditions, or the reverse. Subject to that constraint, the
+position of the six trials remains randomized. The assignment is recorded as
+`cbConsentFirst` on both the Sessions and Trials tabs.
+
+**Reason.** Under the registered procedure, whether a child met the no-consent
+version of a condition before or after the consent version was three
+independent coin flips. In the first 29 children this was associated with the
+size of the consent effect. Pooled over Saliva and Touch, with condition and
+relationship in the model, meeting the no-consent version first was associated
+with a difference of b = −0.56 on the 4-point scale (SE 0.30), roughly doubling
+the consent effect; the Prosocial control showed exactly 0.00 in both orders,
+which argues against a generic position or fatigue artifact. Left random, this
+is an unbalanced nuisance source — the realized split in the first 29 children
+was 9/8 for mothers and 4/8 for teachers in the Saliva condition. Counterbalanced,
+it is balanced by design and estimable.
+
+Condition position is deliberately left random rather than fixed. Pinning any
+condition to fixed slots would confound that condition with practice and
+fatigue, and would specifically destroy the Prosocial condition's usefulness as
+a control for position effects, which is the evidence that motivated this
+amendment.
+
+**Analysis.** The primary per-condition models are unchanged. `cbConsentFirst`
+will be reported as a descriptive balance check. Order will be added as a
+predictor only in the secondary analyses:
+
+```
+okay_score ~ consent * relation * cb_consent_first + (1 | participant)
+```
+
+This study is not powered for the three-way term; it is reported as
+exploratory. Data collected before this amendment are analyzed together with
+later data, with a pre-amendment indicator available as a robustness check.
+
+## A1.2 Exclusion criteria added
+
+The registered exclusion criteria did not cover three cases that arose in the
+first 29 children. Added:
+
+1. **No matching CHS response.** A session is included only if its
+   `participantId` matches a Children Helping Science response that is
+   consented, non-preview, and not withdrawn. Four sessions in the preliminary
+   data reached the Google Sheet with ordinary `LK` codes and six complete
+   trials but had no CHS response at all; nothing in the Sheet distinguishes
+   them from real participants.
+2. **Withdrawn responses.** Where a caregiver sets withdrawal on CHS, the
+   session is excluded and its Sheet rows removed. Two of the first 20
+   CHS-verified children withdrew.
+3. **Researcher and local sessions.** Sessions whose `participantId` begins
+   `ZZ_` or `LOCAL_`, or whose `isTest` flag is `TRUE`, are excluded.
+
+**Not an exclusion criterion:** CHS `response__completed`. Two children in the
+preliminary data completed all six trials in the game but never returned to the
+CHS tab to finish the response. Their trial data are complete and are retained.
+
+## A1.3 Outcome scale clarified
+
+The registered primary outcome is the binary `okay` judgment, and it remains
+the confirmatory outcome. The certainty follow-up yields a 4-point ordinal
+scale (`okayCert`: 1 really not ok, 2 not ok, 3 ok, 4 really ok), verified to
+map one-to-one onto `okayCertLabel`. Analyses of this 4-point scale are
+exploratory. Where it is used, an ordinal model (cumulative-link, `clmm`) is
+the appropriate form rather than a t-test on means, as the intervals between
+scale points are not assumed equal. The power simulations supporting the N =
+100 look were run on the binary outcome and are not recalculated here.

@@ -95,17 +95,22 @@ const SHEETS = (function() {
     // header changed shape whenever the design did: cutting the memory question
     // orphaned twelve columns that older rows still had values in, and dropping
     // a condition would have orphaned fourteen more.
+    // New columns go on the END of these lists. Appending leaves older rows
+    // blank in the new column, which is harmless; reordering or removing
+    // silently shifts every historical value one place.
     const SESSION_COLS = ['study','participantId','chsId','isTest',
                           'relationCondition','childAge',
                           'startedAt','finishedAt','nTrialsCompleted',
                           'attentionAnswer','attentionCorrect','attentionAttempts',
-                          'audioFailures','userAgent'];
+                          'audioFailures','userAgent',
+                          'cbConsentFirst'];
 
     const TRIAL_COLS = ['participantId','chsId','trialNum',
                         'condition','consent','relation','protagonist',
                         'okay','okay_rt','okayCert','okayCertLabel',
                         'protagInference','protagCert','protagCertLabel',
-                        'replays'];
+                        'replays',
+                        'cbConsentFirst'];
 
     // Marks rows that aren't real data so they can be filtered out instead of
     // deleted by hand. A session counts as a test if it wasn't launched from
@@ -123,7 +128,7 @@ const SHEETS = (function() {
             const p = new URLSearchParams(window.location.search);
             if (!p.get('pid') && !p.get('participantId')) return 'TRUE';
             if (p.get('preview')) return 'TRUE';
-            for (const k of ['skip_intro','trial','dev','audit','rel','speed']) {
+            for (const k of ['skip_intro','trial','dev','audit','rel','cfirst','speed']) {
                 if (p.get(k)) return 'TRUE';
             }
         } catch (e) {}
@@ -154,6 +159,7 @@ const SHEETS = (function() {
             isTest: IS_TEST,
             childAge:  props.child_age  || setup.child_age  || '',
             relationCondition: (typeof CB_RELATION !== 'undefined') ? CB_RELATION : '',
+            cbConsentFirst: (typeof CB_CONSENT_FIRST !== 'undefined') ? CB_CONSENT_FIRST : '',
             startedAt: startedAt,
             finishedAt: final ? new Date().toISOString() : '',
             // Final attempt wins: a child who gets it wrong hears the reminder
@@ -202,6 +208,9 @@ const SHEETS = (function() {
                 consent:     anim ? anim.consent     : '',
                 relation:    anim ? anim.relation    : '',
                 protagonist: anim ? anim.protagonist : '',
+                // Repeated on every trial row so the Trials tab can be analysed
+                // without joining back to Sessions.
+                cbConsentFirst: (typeof CB_CONSENT_FIRST !== 'undefined') ? CB_CONSENT_FIRST : '',
                 replays:     anim ? (anim.replay_count || 0) : '',
                 okay:        pick(rows, 'okay_judgment', i),
                 okay_rt:     pick(rows, 'okay_judgment', i, 'rt'),
@@ -306,6 +315,7 @@ for (const condition of CONDITIONS) {
 // Between-subjects: each child randomly assigned to Mom or Teacher.
 // ====== RESEARCHER OPTIONS (URL params) =========================
 //   ?rel=Mom|Teacher   force the between-subjects relation
+//   ?cfirst=Absent|Present  force which consent level leads each condition pair
 //   ?skip_intro=1      skip welcome / fox_intro / pie_intro / attention_intro / button_training
 //   ?trial=N           start at trial N (1-indexed; e.g. ?trial=4 skips the first 3)
 //   ?audit=1           launch the asset audit screen instead of the study
@@ -318,6 +328,7 @@ const DEV = (function() {
     const u = new URLSearchParams(window.location.search);
     return {
         rel:        u.get('rel'),
+        cfirst:     u.get('cfirst'),
         skipIntro:  u.get('skip_intro') === '1',
         startTrial: Math.max(0, (parseInt(u.get('trial') || '1', 10) || 1) - 1),  // 0-indexed
         audit:      u.get('audit') === '1',
@@ -353,7 +364,47 @@ document.addEventListener('keydown', function(e) {
     }
 });
 
-const trial_order = jsPsych.randomization.shuffle([...Array(6).keys()]);
+// Between-subjects counterbalancing of within-pair consent order.
+//
+// Added 2026-12-12. Before this, each condition's two trials fell wherever the
+// shuffle put them, so whether a child met the no-consent version before or
+// after the consent version was three independent coin flips. In the first 29
+// children that mattered: pooled over the two intimate conditions, meeting the
+// no-consent version first roughly doubled the consent effect (b = -0.56 on the
+// 4-point scale, SE 0.30), while Prosocial showed exactly 0.00 either way. Left
+// random it is unbalanced noise; as one between-subjects factor it is balanced
+// and estimable.
+//
+// One draw per child, applied to all three conditions, so a child is either
+// "no-consent leads throughout" or "consent leads throughout".
+const CB_CONSENT_FIRST = (function() {
+    if (DEV.cfirst) {
+        const m = CONSENTS.find(c => c.toLowerCase() === DEV.cfirst.toLowerCase());
+        if (m) return m;
+    }
+    return jsPsych.randomization.sampleWithoutReplacement(CONSENTS, 1)[0];
+})();
+console.log("[LICK-4] CB_CONSENT_FIRST =", CB_CONSENT_FIRST);
+
+const trial_order = (function() {
+    const order = jsPsych.randomization.shuffle([...Array(6).keys()]);
+    // Shuffle freely, then swap the two slots of any pair that came out the
+    // wrong way round. Only the within-pair sequence is constrained: which
+    // CONDITION sits at which position stays random, which is what keeps
+    // Prosocial usable as a control for position effects. Pinning a condition
+    // to fixed slots would confound that condition with fatigue and practice.
+    for (const condition of CONDITIONS) {
+        const lead   = CELLS.findIndex(c => c.condition === condition && c.consent === CB_CONSENT_FIRST);
+        const follow = CELLS.findIndex(c => c.condition === condition && c.consent !== CB_CONSENT_FIRST);
+        const pLead   = order.indexOf(lead);
+        const pFollow = order.indexOf(follow);
+        if (pLead > pFollow) {
+            order[pLead]   = follow;
+            order[pFollow] = lead;
+        }
+    }
+    return order;
+})();
 
 const TRIALS = trial_order.map((cell_idx, run_idx) => {
     const cell = CELLS[cell_idx];
@@ -371,6 +422,7 @@ const TRIALS = trial_order.map((cell_idx, run_idx) => {
 jsPsych.data.addProperties({
     study: "lick_4_chs_replication_standalone_test",
     cb_relation: CB_RELATION,
+    cb_consent_first: CB_CONSENT_FIRST,
     cb_trial_order: trial_order.join(","),
     cb_first_condition: TRIALS[0].condition,
     cb_first_consent:   TRIALS[0].consent
