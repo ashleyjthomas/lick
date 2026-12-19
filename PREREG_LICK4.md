@@ -297,17 +297,29 @@ and no analysis will test it.
 ## A1.3 Exclusion criteria added
 
 The registered exclusion criteria did not cover three cases that arose in the
-first 29 children. Added:
+first 29 children.
+
+*Corrected 2026-12-18.* As first written on 2026-12-12, item 2 treated the CHS
+`withdrawn` flag as a study withdrawal and excluded those sessions. That was a
+misreading of the flag: on CHS it marks withdrawal of the video recording
+only. Both flagged children (`LK061_1796848931492`, `LK083_1796871063256`)
+completed all twelve frames with six valid trials. They are retained, and the
+analysis N is corrected upward by two.
 
 1. **No matching CHS response.** A session is included only if its
    `participantId` matches a Children Helping Science response that is
-   consented, non-preview, and not withdrawn. Four sessions in the preliminary
+   consented and non-preview. Four sessions in the preliminary
    data reached the Google Sheet with ordinary `LK` codes and six complete
    trials but had no CHS response at all; nothing in the Sheet distinguishes
    them from real participants.
-2. **Withdrawn responses.** Where a caregiver sets withdrawal on CHS, the
-   session is excluded and its Sheet rows removed. Two of the first 20
-   CHS-verified children withdrew.
+2. **Video withdrawal is not an exclusion.** The CHS `withdrawn` flag records
+   that a caregiver asked for the *video recording* to be destroyed. It does
+   not mean the family withdrew from the study, and it does not affect the
+   button-press data, which are written to the Google Sheet independently of
+   the recording. Sessions with `withdrawn = TRUE` are retained in all
+   analyses; only the video is deleted. A family that asks to withdraw from
+   the study itself — by email or through the CHS exit survey free-text — is
+   excluded and its Sheet rows removed.
 3. **Researcher and local sessions.** Sessions whose `participantId` begins
    `ZZ_` or `LOCAL_`, or whose `isTest` flag is `TRUE`, are excluded.
 
@@ -325,3 +337,46 @@ exploratory. Where it is used, an ordinal model (cumulative-link, `clmm`) is
 the appropriate form rather than a t-test on means, as the intervals between
 scale points are not assumed equal. The power simulations supporting the N =
 100 look were run on the binary outcome and are not recalculated here.
+
+# Amendment 2 (2026-12-19)
+
+## A2.1 Between-subjects assignment is balanced, not randomized
+
+Both between-subjects factors — relation (Mom/Teacher) and within-pair consent
+order (`cbConsentFirst`, added in A1.1) — were assigned by an independent coin
+flip per child. From 2026-12-19 they are assigned by minimization instead: at
+launch the game asks the Google Sheet which cell currently has the fewest
+children and assigns the incoming child to it, breaking ties at random.
+Relation is balanced over the whole sample; consent order is then balanced
+within the chosen relation, counting only children who have a `cbConsentFirst`
+at all, since the 30 children collected before A1.1 have that field blank.
+
+**Reason.** Independent flips drift, and relation is the factor the primary
+contrast rests on. At 49 children the split stood at 22 Mom / 27 Teacher,
+having been 18 Mom / 12 Teacher a week earlier, with 12 of the last 15
+children assigned to Teacher. The assignment code was checked and is not at
+fault: it is unchanged since the first commit, and 200,000 draws against the
+deployed page returned 49.9% Mom. The imbalance is ordinary sampling
+variation, and over 49 draws the whole-sample split is unremarkable
+(p = .57). Minimization is adopted not because anything is broken but because
+an unbalanced between-subjects factor costs power for no benefit, and nothing
+about this study requires the allocation to be independent across children.
+
+**What this does and does not change.** Nothing about the analysis changes;
+the allocation rule is being recorded because it is part of the registered
+design. No participant-level data enters the assignment — only the running
+count of children per cell. There is no experimenter to blind: the study is
+asynchronous, and the family and child learn the condition only by running it.
+
+**Failure behaviour and audit trail.** If the lookup is slow, unreachable, or
+answers in an unexpected form, each factor falls back to the previous random
+draw, so a Sheets outage cannot stop a child from taking part. A new Sessions
+column, `allocMethod`, records per child which path was taken — `balanced`,
+`random`, or `forced` (a researcher URL override) — for relation and consent
+order respectively. The column is blank for every child collected before this
+date, all of whom were randomized.
+
+Because assignment reads the Sheet but a child's session row is not written
+until they finish their first trial, two children who begin within a few
+minutes of each other can still receive the same cell. This is expected and
+self-correcting: the next allocation sees both rows and compensates.
