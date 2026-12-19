@@ -169,9 +169,124 @@ function json(obj) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// Sanity check: visit the deployed URL in a browser to confirm it's reachable.
-function doGet() {
-  return ContentService
-    .createTextOutput('LICK-4 receiver is live.')
-    .setMimeType(ContentService.MimeType.TEXT);
+/**
+ * GET has two jobs.
+ *
+ *   ?alloc=1[&callback=fn]   return the between-subjects cell the study is
+ *                            currently SHORT of, so the game can assign the
+ *                            next child to it instead of flipping a coin
+ *   (anything else)          plain-text liveness check, as before
+ *
+ * The game asks for this with a <script src> tag rather than fetch(), so the
+ * answer has to be executable JavaScript: with &callback=fn we return
+ * `fn({...});`. Without a callback it returns plain JSON, which is what you
+ * want when testing the URL by hand in a browser.
+ *
+ * No lock here. This is a read, and the write that would settle it (the
+ * session row) doesn't happen until the child finishes their first trial, so
+ * locking the read would buy nothing — two children who start within a few
+ * minutes of each other can still land in the same cell. Over a study this
+ * size that costs at most a child or two of imbalance, which the next
+ * allocation corrects.
+ */
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+
+  if (p.alloc !== '1') {
+    return ContentService
+      .createTextOutput('LICK-4 receiver is live.')
+      .setMimeType(ContentService.MimeType.TEXT);
+  }
+
+  let out;
+  try {
+    out = allocate_();
+  } catch (err) {
+    // Fail open: the game treats a missing/!ok answer as "flip a coin".
+    out = { ok: false, error: String(err) };
+  }
+
+  const cb = p.callback;
+  if (cb && /^[A-Za-z_$][A-Za-z0-9_$]{0,63}$/.test(cb)) {
+    return ContentService
+      .createTextOutput(cb + '(' + JSON.stringify(out) + ');')
+      .setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return json(out);
+}
+
+/**
+ * Count the real children already in Sessions and return the emptiest cell.
+ *
+ * Relation is chosen first, on the whole sample. Consent order is then chosen
+ * WITHIN the relation just picked, and only among children who have a
+ * cbConsentFirst at all — the 30 children collected before the 2026-12-12
+ * amendment have that field blank, and counting them as a third category
+ * would skew every later child toward whichever value looked rarer.
+ *
+ * Ties are broken at random, so the very first child of a fresh sheet is still
+ * a coin flip rather than always Mom.
+ */
+function allocate_() {
+  const RELATIONS = ['Mom', 'Teacher'];
+  const CONSENTS  = ['Absent', 'Present'];
+
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SESSION_SHEET);
+
+  const rel = { Mom: 0, Teacher: 0 };
+  const cf  = { Mom:     { Absent: 0, Present: 0 },
+                Teacher: { Absent: 0, Present: 0 } };
+
+  if (sheet && sheet.getLastRow() > 1) {
+    const width   = sheet.getLastColumn();
+    const headers = sheet.getRange(1, 1, 1, width).getValues()[0];
+    const iPid  = headers.indexOf('participantId');
+    const iTest = headers.indexOf('isTest');
+    const iRel  = headers.indexOf('relationCondition');
+    const iCf   = headers.indexOf('cbConsentFirst');
+
+    const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, width).getValues();
+    for (let i = 0; i < values.length; i++) {
+      const row = values[i];
+
+      // Skip anything that isn't a real participant, by the same rules the
+      // analysis uses: blank id, researcher/local ids, isTest set.
+      const pid = iPid >= 0 ? String(row[iPid] || '') : '';
+      if (!pid) continue;
+      if (pid.indexOf('ZZ_') === 0 || pid.indexOf('LOCAL_') === 0) continue;
+      // isTest arrives as a real boolean from the game, but a hand-edited cell
+      // may be the string "TRUE", so normalise before comparing.
+      if (iTest >= 0 && String(row[iTest]).toUpperCase() === 'TRUE') continue;
+
+      const r = iRel >= 0 ? String(row[iRel] || '') : '';
+      if (!(r in rel)) continue;
+      rel[r]++;
+
+      const c = iCf >= 0 ? String(row[iCf] || '') : '';
+      if (c in cf[r]) cf[r][c]++;
+    }
+  }
+
+  const relation = emptiest_(rel, RELATIONS);
+  const cfirst   = emptiest_(cf[relation], CONSENTS);
+
+  return {
+    ok:       true,
+    relation: relation,
+    cfirst:   cfirst,
+    counts:   rel,          // echoed back so the game logs what it was told
+    cfCounts: cf[relation]
+  };
+}
+
+/** The option with the lowest count; ties broken at random. */
+function emptiest_(tally, options) {
+  let best = [];
+  let lowest = Infinity;
+  for (let i = 0; i < options.length; i++) {
+    const n = tally[options[i]] || 0;
+    if (n < lowest) { lowest = n; best = [options[i]]; }
+    else if (n === lowest) { best.push(options[i]); }
+  }
+  return best[Math.floor(Math.random() * best.length)];
 }

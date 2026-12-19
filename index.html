@@ -10,6 +10,43 @@
     <script src="https://unpkg.com/@jspsych/plugin-preload@1.1.3"></script>
     <script src="https://unpkg.com/@jspsych/plugin-fullscreen@1.2.1"></script>
     <script src="https://unpkg.com/@jspsych/plugin-html-button-response@1.1.3"></script>
+
+    <!-- ============================================================
+         BALANCED ALLOCATION LOOKUP  —  must stay ABOVE the study script
+         ============================================================
+         Relation (Mom/Teacher) and consent order (cbConsentFirst) are both
+         between-subjects, and independent coin flips wander: by 49 children
+         this study sat at 22/27 on relation, having been 18/12 the other way
+         a fortnight earlier. These two tags ask the Apps Script which cell is
+         currently behind in the Sheet and assign the child to it.
+
+         The second tag is a PLAIN <script src>, not fetch(), for two reasons:
+         a script tag is not subject to CORS (Apps Script's /exec redirects to
+         googleusercontent.com and is awkward to read with fetch), and the
+         browser BLOCKS on it, so window.__LICK4_ALLOC is already populated by
+         the time CB_RELATION is computed further down. That keeps the whole
+         counterbalancing synchronous and leaves the timeline code untouched.
+
+         It is designed to fail open. If Apps Script is slow, down, or still
+         running a deployment that has no doGet(alloc), the global stays null
+         and each factor falls back to the old random draw. Nothing blocks the
+         child. The session records which path was taken in `allocMethod`, so
+         balanced and random children can always be told apart afterwards.
+         ============================================================ -->
+    <script>
+      window.LICK4_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwf-6EsTnBOChDZ4Visj1PWCaRU9_oWDBXiw3wghEoBUerBEVvazd8myjW41OAjj0PHUA/exec';
+      window.__LICK4_ALLOC = null;
+      window.__lick4_alloc = function (d) { window.__LICK4_ALLOC = d; };
+      window.addEventListener('error', function (e) {
+          // The old deployment answers GET with plain text, which parses as a
+          // syntax error. Swallow it so the console stays readable; the null
+          // global already triggers the random fallback.
+          if (e && e.filename && e.filename.indexOf('script.google.com') !== -1) {
+              e.preventDefault();
+          }
+      }, true);
+    </script>
+    <script src="https://script.google.com/macros/s/AKfycbwf-6EsTnBOChDZ4Visj1PWCaRU9_oWDBXiw3wghEoBUerBEVvazd8myjW41OAjj0PHUA/exec?alloc=1&callback=__lick4_alloc"></script>
 </head>
 <body></body>
 <script>
@@ -84,7 +121,9 @@ const SHEETS = (function() {
     // Deployment of 2026-12-03, the first to write the two-tab layout. A NEW
     // deployment gets a NEW URL — only "Manage deployments > New version"
     // keeps the old one. If posts stop landing, check this first.
-    const SHEETS_WEBHOOK = 'https://script.google.com/macros/s/AKfycbwf-6EsTnBOChDZ4Visj1PWCaRU9_oWDBXiw3wghEoBUerBEVvazd8myjW41OAjj0PHUA/exec';
+    // Single source of truth is the <head> block, which also needs the URL for
+    // the allocation lookup. Changing the deployment means changing it there.
+    const SHEETS_WEBHOOK = window.LICK4_WEBHOOK || '';
 
     // Two tables, not one wide row. The sheet gets a Sessions tab (one row per
     // child) and a Trials tab (one row per trial), joined on participantId.
@@ -103,7 +142,7 @@ const SHEETS = (function() {
                           'startedAt','finishedAt','nTrialsCompleted',
                           'attentionAnswer','attentionCorrect','attentionAttempts',
                           'audioFailures','userAgent',
-                          'cbConsentFirst'];
+                          'cbConsentFirst','allocMethod'];
 
     const TRIAL_COLS = ['participantId','chsId','trialNum',
                         'condition','consent','relation','protagonist',
@@ -160,6 +199,11 @@ const SHEETS = (function() {
             childAge:  props.child_age  || setup.child_age  || '',
             relationCondition: (typeof CB_RELATION !== 'undefined') ? CB_RELATION : '',
             cbConsentFirst: (typeof CB_CONSENT_FIRST !== 'undefined') ? CB_CONSENT_FIRST : '',
+            // "relation/cfirst", e.g. "balanced/balanced" when the Sheet lookup
+            // answered, "random/random" when it did not. Children collected
+            // before 2026-12-19 have this blank.
+            allocMethod: (typeof ALLOC_METHOD !== 'undefined')
+                         ? (ALLOC_METHOD.relation + '/' + ALLOC_METHOD.cfirst) : '',
             startedAt: startedAt,
             finishedAt: final ? new Date().toISOString() : '',
             // Final attempt wins: a child who gets it wrong hears the reminder
@@ -312,7 +356,10 @@ for (const condition of CONDITIONS) {
         CELLS.push({ condition, consent });
     }
 }
-// Between-subjects: each child randomly assigned to Mom or Teacher.
+// Between-subjects: relation (Mom/Teacher) and consent order (cbConsentFirst).
+// Since 2026-12-19 both are BALANCED, not flipped for — the <head> block asks
+// the Sheet which cell is behind and the child goes there. ?rel= and ?cfirst=
+// still override, and if the lookup fails each falls back to a coin flip.
 // ====== RESEARCHER OPTIONS (URL params) =========================
 //   ?rel=Mom|Teacher   force the between-subjects relation
 //   ?cfirst=Absent|Present  force which consent level leads each condition pair
@@ -336,14 +383,32 @@ const DEV = (function() {
     };
 })();
 
+// What the <head> allocation lookup came back with, if anything. Treated as
+// advisory: every field is re-validated against the arrays below, so a stale
+// or malformed answer degrades to a coin flip rather than assigning a child to
+// a cell that doesn't exist.
+const ALLOC = (function() {
+    const a = window.__LICK4_ALLOC;
+    return (a && a.ok) ? a : null;
+})();
+
+// Records, per factor, whether the child was balanced or flipped for. Written
+// to the Sheet as `allocMethod` so the two kinds of child stay separable.
+const ALLOC_METHOD = { relation: 'random', cfirst: 'random' };
+
 const CB_RELATION = (function() {
     if (DEV.rel) {
         const m = RELATIONS.find(r => r.toLowerCase() === DEV.rel.toLowerCase());
-        if (m) return m;
+        if (m) { ALLOC_METHOD.relation = 'forced'; return m; }
+    }
+    if (ALLOC && RELATIONS.indexOf(ALLOC.relation) !== -1) {
+        ALLOC_METHOD.relation = 'balanced';
+        return ALLOC.relation;
     }
     return jsPsych.randomization.sampleWithoutReplacement(RELATIONS, 1)[0];
 })();
-console.log("[LICK-4] CB_RELATION =", CB_RELATION, "DEV =", DEV);
+console.log("[LICK-4] CB_RELATION =", CB_RELATION, "(", ALLOC_METHOD.relation, ")",
+            "ALLOC =", ALLOC, "DEV =", DEV);
 
 // Researcher keyboard shortcuts: Shift+S skips a trial, Shift+E ends the study.
 //
@@ -380,7 +445,11 @@ document.addEventListener('keydown', function(e) {
 const CB_CONSENT_FIRST = (function() {
     if (DEV.cfirst) {
         const m = CONSENTS.find(c => c.toLowerCase() === DEV.cfirst.toLowerCase());
-        if (m) return m;
+        if (m) { ALLOC_METHOD.cfirst = 'forced'; return m; }
+    }
+    if (ALLOC && CONSENTS.indexOf(ALLOC.cfirst) !== -1) {
+        ALLOC_METHOD.cfirst = 'balanced';
+        return ALLOC.cfirst;
     }
     return jsPsych.randomization.sampleWithoutReplacement(CONSENTS, 1)[0];
 })();
